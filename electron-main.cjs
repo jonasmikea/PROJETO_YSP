@@ -210,10 +210,40 @@ function criarJanela() {
   }
 }
 
+// 1. Obtém o executável do Python portátil
 function obterComandoPython() {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, 'binarios', 'python', 'python.exe');
+  }
+  const pythonLocal = path.join(__dirname, 'binarios', 'python', 'python.exe');
+  if (fs.existsSync(pythonLocal)) {
+    return pythonLocal;
+  }
   return process.env.LOCALAPPDATA 
     ? path.join(process.env.LOCALAPPDATA, 'Programs', 'Python', 'Python314', 'python.exe')
     : 'python';
+}
+
+// 2. Injeta a pasta binarios/ffmpeg no PATH do processo
+function obterVariaveisAmbienteExecucao() {
+  const pastaFfmpeg = app.isPackaged
+    ? path.join(process.resourcesPath, 'binarios', 'ffmpeg')
+    : path.join(__dirname, 'binarios', 'ffmpeg');
+
+  const envAtual = { ...process.env };
+  envAtual.PATH = `${pastaFfmpeg};${envAtual.PATH || ''}`;
+  return envAtual;
+}
+
+function obterVariaveisAmbienteExecucao() {
+  const pastaFfmpeg = app.isPackaged
+    ? path.join(process.resourcesPath, 'binarios', 'ffmpeg')
+    : path.join(__dirname, 'binarios', 'ffmpeg');
+
+  const envAtual = { ...process.env };
+  // Injeta o FFmpeg portátil no PATH do processo-filho do Python
+  envAtual.PATH = `${pastaFfmpeg};${envAtual.PATH || ''}`;
+  return envAtual;
 }
 
 // RESOLUÇÃO DO ERRO ASAR: Localiza o script em resources em produção e em __dirname em desenvolvimento
@@ -227,7 +257,10 @@ function obterCaminhoScript(nomeScript) {
 ipcMain.handle('extrair-metadados', async (evento, urlAlvo) => {
   return new Promise((resolve) => {
     const caminhoScript = obterCaminhoScript('motor_busca.py');
-    const processoPython = spawn(obterComandoPython(), [caminhoScript, `"${urlAlvo}"`], { shell: true });
+    const processoPython = spawn(obterComandoPython(), [caminhoScript, urlAlvo], { 
+      windowsHide: true,
+      env: obterVariaveisAmbienteExecucao()
+    });
 
     let dadosSaida = '';
     let dadosErro = '';
@@ -263,11 +296,14 @@ ipcMain.on('iniciar-download', (evento, { itens, formato, pastaDestino, qualidad
 
   processoDownloadAtivo = spawn(obterComandoPython(), [
     caminhoScript,
-    `"${argumentosJson.replace(/"/g, '\\"')}"`,
+    argumentosJson,
     formato,
-    `"${pastaFinal}"`,
-    `"${qualidadeFinal}"`
-  ], { shell: true });
+    pastaFinal,
+    qualidadeFinal
+  ], { 
+    windowsHide: true,
+    env: obterVariaveisAmbienteExecucao()
+  });
 
   let bufferResidual = '';
 
@@ -347,7 +383,10 @@ ipcMain.handle('ler-biblioteca-local', async () => {
         if (!urlCapa && extensao === '.mp3') {
           const destinoExtraido = path.join(pastaCapas, `${nomeSemExtensao}.jpg`);
           try {
-            execSync(`ffmpeg -y -i "${caminhoCompleto}" -an -vcodec copy "${destinoExtraido}"`, { stdio: 'ignore' });
+            execFileSync('ffmpeg', ['-y', '-i', caminhoCompleto, '-an', '-vcodec', 'copy', destinoExtraido], { 
+              stdio: 'ignore',
+              env: obterVariaveisAmbienteExecucao() 
+            });
             if (fs.existsSync(destinoExtraido)) {
               urlCapa = `http://127.0.0.1:${PORTA_SERVIDOR_MIDIA}/stream?caminho=${encodeURIComponent(destinoExtraido)}`;
             }
