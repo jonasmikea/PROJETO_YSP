@@ -1,1765 +1,1655 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>You Save Play (YSP) — Download Desktop & Versão Mobile</title>
-  <meta name="description" content="Baixe músicas MP3 e vídeos MP4 em alta qualidade com capas automáticas, reprodutor integrado e miniplayer vinil neon. Sem instalações complexas.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YSP — You Save Play | Downloader e Player para Windows e Android</title>
+  <meta name="description" content="Baixe vídeos até 4K, áudios MP3/M4A/OPUS com capa e playlists inteiras de +1.000 sites com reprodutor de mídia e Picture-in-Picture integrados. Disponível para Windows e Android." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%2315151A'/%3E%3Ccircle cx='54' cy='54' r='36' fill='%23FF3B5C' fill-opacity='0.18'/%3E%3Cpath d='M43 34L73 51.5L43 69Z' fill='%23FF3B5C'/%3E%3Crect x='36' y='75' width='36' height='5' rx='2' fill='%23F5F5F7'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-profundo: #090a0d;
-      --bg-card: #12141a;
-      --bg-card-hover: #171a22;
-      --bg-secundario: #1a1d26;
-      --laranja-neon: #ff4726;
-      --laranja-gradiente: linear-gradient(135deg, #ff4726 0%, #ff7a45 100%);
-      --laranja-brilho: rgba(255, 71, 38, 0.35);
-      --borda-suave: rgba(255, 255, 255, 0.08);
-      --borda-laranja: rgba(255, 71, 38, 0.3);
-      --texto-primario: #f3f4f6;
-      --texto-secundario: #9ca3af;
-      --texto-mutado: #6b7280;
-      --sucesso: #10b981;
-      --aviso: #f59e0b;
-      --azul-destaque: #3b82f6;
-      --sombra-card: 0 16px 40px -10px rgba(0, 0, 0, 0.6);
-      --sombra-neon: 0 0 25px rgba(255, 71, 38, 0.45);
-      --sombra-neon-sm: 0 0 12px rgba(255, 71, 38, 0.35);
+      --bg: #0c0c0f;
+      --s1: #15151a;
+      --s2: #1f1f27;
+      --s3: #2a2a35;
+      --border: #2a2a36;
+      --border-strong: #3d3d4e;
+
+      --crimson: #ff3b5c;
+      --crimson-solid: #d92344;
+      --crimson-solid-hover: #be1a38;
+      --crimson-soft: #42121d;
+      --crimson-text: #ff6b84;
+
+      --amber: #ffb020;
+      --amber-soft: #3a290d;
+      --emerald: #22c55e;
+      --emerald-soft: #0e2f1b;
+
+      --ink: #f5f5f7;
+      --ink-2: #c6c6d0;
+      --ink-muted: #9898a6;
+
+      --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+      --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      color-scheme: dark;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     html {
       scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-profundo);
-      color: var(--texto-primario);
+      margin: 0;
+      min-height: 100vh;
       line-height: 1.6;
-      overflow-x: hidden;
-      position: relative;
+      background: var(--bg);
+      color: var(--ink);
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      top: -150px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 900px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(255, 71, 38, 0.12) 0%, rgba(9, 10, 13, 0) 70%);
-      z-index: -1;
-      pointer-events: none;
+    ::selection {
+      background: var(--crimson-soft);
+      color: var(--ink);
     }
 
-    a {
-      text-decoration: none;
-      color: inherit;
+    :focus-visible {
+      outline: 2px solid var(--crimson);
+      outline-offset: 2px;
     }
 
-    button, input, select, textarea {
-      font-family: inherit;
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--s3);
+      border-radius: 999px;
+      border: 2px solid var(--bg);
     }
 
     .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 24px;
+      width: min(1160px, 100% - 32px);
+      margin-inline: auto;
     }
 
-    header.cabecalho-principal {
+    /* Header */
+    .site-header {
       position: sticky;
       top: 0;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(9, 10, 13, 0.88);
-      border-bottom: 1px solid var(--borda-suave);
-      z-index: 1000;
-      transition: all 0.3s ease;
+      z-index: 40;
+      background: rgba(12, 12, 15, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .nav-wrapper {
+    .header-inner {
+      min-height: 64px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      height: 76px;
+      gap: 16px;
     }
 
-    .logo-container {
-      display: flex;
+    .brand {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: -0.5px;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--ink);
     }
 
-    .logo-icone {
-      width: 40px;
-      height: 40px;
-      background: var(--bg-card);
-      border: 1px solid var(--borda-laranja);
-      border-radius: 12px;
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
       display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .site-nav a {
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 140ms ease;
+    }
+
+    .site-nav a:hover {
+      color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--laranja-neon);
-      box-shadow: var(--sombra-neon-sm);
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms var(--ease-out);
     }
 
-    .logo-texto span {
-      color: var(--laranja-neon);
+    .btn-primary {
+      background: var(--crimson-solid);
+      color: #ffffff;
     }
 
-    .nav-links {
+    .btn-primary:hover {
+      background: var(--crimson-solid-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--s1);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--s2);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 0.83rem;
+      border-radius: 8px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 36px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 60ch;
+      color: var(--ink-2);
+      font-size: 1.02rem;
+    }
+
+    .hero-cta {
       display: flex;
       align-items: center;
-      gap: 32px;
-      list-style: none;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .nav-links a {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--texto-secundario);
-      transition: color 0.2s ease;
+    /* Interactive App Showcase */
+    .demo-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
 
-    .nav-links a:hover {
-      color: var(--texto-primario);
+    .platform-switch {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+      gap: 4px;
     }
 
-    .btn-acao {
+    .switch-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 22px;
-      border-radius: 12px;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 0.86rem;
       font-weight: 600;
-      font-size: 0.92rem;
-      transition: all 0.25s ease;
       cursor: pointer;
-      border: none;
+      transition: background-color 140ms ease, color 140ms ease;
     }
 
-    .btn-laranja {
-      background: var(--laranja-gradiente);
-      color: #fff;
-      box-shadow: 0 4px 20px var(--laranja-brilho);
+    .switch-btn.is-active {
+      background: var(--s3);
+      color: var(--ink);
     }
 
-    .btn-laranja:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 28px rgba(255, 71, 38, 0.55);
+    .demo-hint {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
     }
 
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--borda-suave);
-      color: var(--texto-primario);
+    /* Desktop App Window Mockup */
+    .app-window {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+      box-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.75);
     }
 
-    .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
-      transform: translateY(-2px);
+    .win-titlebar {
+      height: 38px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
     }
 
-    .hero-secao {
-      padding: 80px 0 60px;
-      text-align: center;
-      position: relative;
-    }
-
-    .badge-destaque {
+    .win-brand {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 16px;
-      background: rgba(255, 71, 38, 0.1);
-      border: 1px solid var(--borda-laranja);
-      border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      color: var(--laranja-neon);
-      margin-bottom: 24px;
+      color: var(--ink-2);
     }
 
-    .badge-destaque .ponto-verde {
+    .win-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-muted);
+    }
+
+    .win-body {
+      display: grid;
+      grid-template-columns: 204px 1fr;
+      min-height: 470px;
+    }
+
+    .win-sidebar {
+      background: var(--s1);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .nav-item:hover {
+      background: var(--s2);
+      color: var(--ink);
+    }
+
+    .nav-item.is-active {
+      background: var(--crimson-soft);
+      color: var(--ink);
+    }
+
+    .nav-item.is-active svg {
+      color: var(--crimson);
+    }
+
+    .nav-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--crimson-solid);
+      color: #ffffff;
+    }
+
+    .sidebar-spacer {
+      flex: 1;
+    }
+
+    .engine-pill {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-dot {
       width: 8px;
       height: 8px;
-      background: var(--sucesso);
-      border-radius: 50%;
-      box-shadow: 0 0 10px var(--sucesso);
+      border-radius: 999px;
+      background: var(--emerald);
+      display: inline-block;
     }
 
-    .hero-titulo {
-      font-size: clamp(2.4rem, 5vw, 4rem);
-      font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -1.5px;
-      max-width: 900px;
-      margin: 0 auto 20px;
-    }
-
-    .hero-titulo span {
-      background: var(--laranja-gradiente);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-subtitulo {
-      font-size: clamp(1.05rem, 2vw, 1.25rem);
-      color: var(--texto-secundario);
-      max-width: 740px;
-      margin: 0 auto 36px;
-      font-weight: 400;
-    }
-
-    .hero-acoes {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 50px;
-    }
-
-    .hero-detalhe-download {
-      font-size: 0.82rem;
-      color: var(--texto-mutado);
-      margin-top: -24px;
-      margin-bottom: 40px;
-    }
-
-    .mockup-wrapper {
-      max-width: 1000px;
-      margin: 0 auto;
-      background: #0f1117;
-      border: 1px solid var(--borda-suave);
-      border-radius: 20px;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 71, 38, 0.15);
-      overflow: hidden;
+    .win-stage {
       display: flex;
       flex-direction: column;
-      position: relative;
+      background: var(--bg);
+      min-width: 0;
     }
 
-    .mockup-janela-topo {
-      height: 38px;
-      background: #090a0d;
-      border-bottom: 1px solid var(--borda-suave);
-      display: flex;
-      align-items: center;
-      padding: 0 16px;
-      gap: 8px;
-    }
-
-    .bolinha-janela {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-    }
-    .b-vermelha { background: #ef4444; }
-    .b-amarela { background: #f59e0b; }
-    .b-verde { background: #10b981; }
-
-    .mockup-janela-titulo {
-      margin-left: auto;
-      margin-right: auto;
-      font-size: 0.78rem;
-      color: var(--texto-mutado);
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .mockup-corpo {
-      display: grid;
-      grid-template-columns: 68px 1fr;
-      min-height: 480px;
-      background: #0d0f14;
-    }
-
-    .mockup-dock {
-      background: #0a0b0f;
-      border-right: 1px solid var(--borda-suave);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px 0;
-      gap: 16px;
-    }
-
-    .dock-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--texto-secundario);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .dock-icon.ativo {
-      background: rgba(255, 71, 38, 0.15);
-      color: var(--laranja-neon);
-      border: 1px solid var(--borda-laranja);
-    }
-
-    .mockup-conteudo {
-      display: flex;
-      flex-direction: column;
-      padding: 24px 30px;
-      position: relative;
-      text-align: left;
-    }
-
-    .mockup-header-search {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .mockup-input {
+    .win-view {
       flex: 1;
-      background: #14161f;
-      border: 1px solid var(--borda-suave);
+      padding: 24px 26px;
+      overflow-y: auto;
+    }
+
+    .view-title {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      letter-spacing: -0.02em;
+    }
+
+    .view-sub {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--ink-2);
+    }
+
+    /* Home view inside mockup */
+    .mock-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
       border-radius: 14px;
-      padding: 12px 18px;
-      color: #fff;
-      font-size: 0.9rem;
+      background: var(--s1);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .mock-search:focus-within {
+      border-color: var(--crimson);
+    }
+
+    .mock-search input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      min-width: 0;
+    }
+
+    .mock-search input:focus {
       outline: none;
     }
 
-    .mockup-btn-search {
-      background: var(--laranja-gradiente);
-      border: none;
-      color: #fff;
-      padding: 0 20px;
-      border-radius: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
+    .mock-search input::placeholder {
+      color: var(--ink-muted);
     }
 
-    .mockup-grade-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 16px;
-      margin-bottom: 70px;
-    }
-
-    .mockup-card-midia {
-      background: #141720;
-      border: 1px solid var(--borda-suave);
-      border-radius: 14px;
-      padding: 10px;
+    .shortcuts-row {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .site-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: border-color 0.2s, transform 0.2s;
     }
 
-    .mockup-card-midia:hover, .mockup-card-midia.tocando {
-      border-color: var(--laranja-neon);
-      transform: translateY(-2px);
+    .site-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
     }
 
-    .mockup-capa-midia {
-      width: 100%;
-      height: 105px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #1f2330 0%, #151821 100%);
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .sample-results {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .media-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--s1);
+      border: 1px solid var(--border);
     }
 
-    .mockup-badge-ext {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: rgba(0,0,0,0.7);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: var(--laranja-neon);
+    .media-meta {
+      min-width: 0;
     }
 
-    .mockup-card-info h4 {
-      font-size: 0.82rem;
-      font-weight: 700;
+    .media-name {
+      margin: 0 0 3px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .mockup-card-info p {
-      font-size: 0.72rem;
-      color: var(--texto-secundario);
+    .media-info {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
     }
 
-    .mockup-miniplayer {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: #090a0e;
-      border-top: 1px solid var(--borda-suave);
+    .format-picker {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--s1);
+      border: 1px solid var(--crimson);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 24px;
-      z-index: 10;
-    }
-
-    .mockup-player-esq {
-      display: flex;
-      align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .disco-vinil-mini {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ff4726 15%, #18191f 20%, #000 65%);
-      border: 2px solid var(--laranja-neon);
-      animation: girar 4s linear infinite;
-      box-shadow: 0 0 10px var(--laranja-brilho);
-    }
-
-    @keyframes girar {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .mockup-player-centro {
+    .format-pills {
       display: flex;
-      align-items: center;
-      gap: 14px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .btn-play-neon {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--laranja-gradiente);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      box-shadow: var(--sombra-neon);
+    .fmt-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--s2);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
       cursor: pointer;
     }
 
-    .mockup-barra-progresso {
-      width: 140px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
-      position: relative;
+    .fmt-btn.is-active {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--ink);
     }
 
-    .mockup-progresso-ativo {
-      width: 65%;
-      height: 100%;
-      background: var(--laranja-neon);
-      border-radius: 4px;
-    }
-
-    .secao-recursos {
-      padding: 100px 0 60px;
-    }
-
-    .secao-cabecalho {
-      text-align: center;
-      margin-bottom: 60px;
-    }
-
-    .secao-subtitulo-tag {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      font-weight: 700;
-      color: var(--laranja-neon);
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .secao-titulo {
-      font-size: clamp(2rem, 3.5vw, 2.8rem);
-      font-weight: 800;
-      letter-spacing: -1px;
-    }
-
-    .grade-recursos {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 24px;
-    }
-
-    .card-recurso {
-      background: var(--bg-card);
-      border: 1px solid var(--borda-suave);
-      border-radius: 20px;
-      padding: 32px 24px;
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card-recurso::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: transparent;
-      transition: background 0.3s ease;
-    }
-
-    .card-recurso:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--borda-laranja);
-      transform: translateY(-4px);
-      box-shadow: var(--sombra-card);
-    }
-
-    .card-recurso:hover::before {
-      background: var(--laranja-gradiente);
-    }
-
-    .icone-recurso {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: rgba(255, 71, 38, 0.1);
-      border: 1px solid var(--borda-laranja);
+    /* Browser view mockup */
+    .browser-bar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      color: var(--laranja-neon);
-      margin-bottom: 22px;
-    }
-
-    .card-recurso h3 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .card-recurso p {
-      font-size: 0.92rem;
-      color: var(--texto-secundario);
-      line-height: 1.6;
-    }
-
-    .secao-mobile {
-      padding: 60px 0 80px;
-    }
-
-    .banner-mobile {
-      background: linear-gradient(135deg, #131620 0%, #0d0f14 100%);
-      border: 1px solid var(--borda-suave);
-      border-radius: 28px;
-      padding: 50px;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 40px;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    }
-
-    .banner-mobile::after {
-      content: "";
-      position: absolute;
-      right: -80px;
-      top: -80px;
-      width: 320px;
-      height: 320px;
-      background: radial-gradient(circle, rgba(255, 71, 38, 0.15) 0%, transparent 70%);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .mobile-info h2 {
-      font-size: clamp(1.8rem, 3vw, 2.4rem);
-      font-weight: 800;
-      margin-bottom: 16px;
-      line-height: 1.2;
-    }
-
-    .mobile-info p {
-      font-size: 1rem;
-      color: var(--texto-secundario);
-      margin-bottom: 28px;
-    }
-
-    .form-aviso-mobile {
-      display: flex;
-      gap: 10px;
-      max-width: 440px;
-    }
-
-    .form-aviso-mobile input {
-      flex: 1;
-      background: #090a0e;
-      border: 1px solid var(--borda-suave);
-      border-radius: 12px;
-      padding: 12px 16px;
-      color: #fff;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .form-aviso-mobile input:focus {
-      border-color: var(--laranja-neon);
-    }
-
-    .mockup-celular {
-      width: 240px;
-      height: 440px;
-      margin: 0 auto;
-      background: #090a0d;
-      border: 6px solid #232734;
-      border-radius: 36px;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 30px rgba(255, 71, 38, 0.2);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-    }
-
-    .celular-notch {
-      width: 80px;
-      height: 16px;
-      background: #232734;
-      border-radius: 0 0 10px 10px;
-      margin: -16px auto 14px;
-    }
-
-    .celular-mini-app {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-    }
-
-    .celular-item {
-      background: #141722;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border: 1px solid var(--borda-suave);
-    }
-
-    .celular-item-capa {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--laranja-gradiente);
-    }
-
-    .secao-roadmap {
-      padding: 80px 0;
-    }
-
-    .linha-tempo {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      margin-top: 40px;
-    }
-
-    .card-fase {
-      background: var(--bg-card);
-      border: 1px solid var(--borda-suave);
-      border-radius: 20px;
-      padding: 28px;
-      position: relative;
-    }
-
-    .card-fase.atual {
-      border-color: var(--laranja-neon);
-      background: linear-gradient(180deg, rgba(255, 71, 38, 0.04) 0%, var(--bg-card) 100%);
-    }
-
-    .fase-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-2);
       margin-bottom: 14px;
     }
 
-    .card-fase.atual .fase-badge {
-      background: var(--laranja-neon);
-      color: #fff;
+    .browser-canvas {
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--s1);
+      padding: 20px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
     }
 
-    .card-fase h4 {
-      font-size: 1.2rem;
-      margin-bottom: 12px;
+    .video-stage-mock {
+      border-radius: 10px;
+      background: #09090c;
+      border: 1px solid var(--border);
+      padding: 26px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
-    .card-fase ul {
-      list-style: none;
+    .floating-detect {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--crimson-solid);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* Downloads view mockup */
+    .dl-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      color: var(--texto-secundario);
-      font-size: 0.88rem;
     }
 
-    .card-fase li {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .card-fase li svg {
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .secao-feedback {
-      padding: 80px 0 100px;
-      background: linear-gradient(180deg, transparent 0%, rgba(18, 20, 26, 0.5) 100%);
-    }
-
-    .feedback-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 40px;
-      align-items: flex-start;
-    }
-
-    .feedback-form-card {
-      background: var(--bg-card);
-      border: 1px solid var(--borda-suave);
-      border-radius: 24px;
-      padding: 32px;
-      box-shadow: var(--sombra-card);
-    }
-
-    .form-grupo {
-      margin-bottom: 18px;
-    }
-
-    .form-grupo label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--texto-secundario);
-    }
-
-    .form-controle {
-      width: 100%;
-      background: #090a0d;
-      border: 1px solid var(--borda-suave);
+    .dl-item {
+      padding: 14px;
       border-radius: 12px;
-      padding: 12px 14px;
-      color: #fff;
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.2s;
+      background: var(--s1);
+      border: 1px solid var(--border);
     }
 
-    .form-controle:focus {
-      border-color: var(--laranja-neon);
-    }
-
-    textarea.form-controle {
-      resize: vertical;
-      min-height: 110px;
-    }
-
-    .feedback-feed {
+    .dl-head {
       display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .feed-controles {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       margin-bottom: 8px;
       flex-wrap: wrap;
-      gap: 12px;
     }
 
-    .feed-filtros {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-filtro {
-      background: #090a0e;
-      border: 1px solid var(--borda-suave);
-      color: var(--texto-secundario);
-      padding: 6px 14px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-filtro.ativo {
-      background: rgba(255, 71, 38, 0.15);
-      border-color: var(--borda-laranja);
-      color: var(--laranja-neon);
-    }
-
-    .card-item-feedback {
-      background: var(--bg-card);
-      border: 1px solid var(--borda-suave);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      animation: aparecer 0.3s ease;
-    }
-
-    @keyframes aparecer {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .item-feedback-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .tag-status {
+    .tag-badge {
+      font-family: var(--font-mono);
       font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-    }
-
-    .tag-bug { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-    .tag-sugestao { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
-    .tag-outro { background: rgba(156, 163, 175, 0.15); color: #9ca3af; }
-
-    .tag-resolvido { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-    .tag-analise { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
-
-    .item-feedback-titulo {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .item-feedback-desc {
-      font-size: 0.88rem;
-      color: var(--texto-secundario);
-      line-height: 1.5;
-    }
-
-    .item-feedback-rodape {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 10px;
-      border-top: 1px solid var(--borda-suave);
-      font-size: 0.78rem;
-      color: var(--texto-mutado);
-    }
-
-    .btn-votar {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--borda-suave);
-      color: var(--texto-primario);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
       font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
+    }
+
+    .tag-crimson {
+      background: var(--crimson-soft);
+      color: var(--crimson-text);
+    }
+
+    .tag-emerald {
+      background: var(--emerald-soft);
+      color: #6ee7a0;
+    }
+
+    .tag-amber {
+      background: var(--amber-soft);
+      color: #fcd34d;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--s3);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--crimson);
+      transition: width 300ms ease;
+    }
+
+    .progress-fill.is-done {
+      background: var(--emerald);
+    }
+
+    /* Library & Settings mockups */
+    .lib-tabs {
+      display: inline-flex;
       gap: 6px;
-      transition: all 0.2s;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
-    .btn-votar:hover {
-      border-color: var(--laranja-neon);
-      color: var(--laranja-neon);
-    }
-
-    footer.rodape-principal {
-      background: #07080a;
-      border-top: 1px solid var(--borda-suave);
-      padding: 60px 0 30px;
-    }
-
-    .rodape-grid {
+    .lib-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      gap: 40px;
-      margin-bottom: 50px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .rodape-sobre p {
-      color: var(--texto-secundario);
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .setting-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+    }
+
+    .setting-box h4 {
+      margin: 0 0 6px;
       font-size: 0.9rem;
-      max-width: 380px;
-      margin-top: 14px;
     }
 
-    .rodape-coluna h5 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-      color: #fff;
-    }
-
-    .rodape-coluna ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 0.88rem;
-      color: var(--texto-secundario);
-    }
-
-    .rodape-coluna a:hover {
-      color: var(--laranja-neon);
-    }
-
-    .rodape-copy {
-      text-align: center;
-      padding-top: 24px;
-      border-top: 1px solid var(--borda-suave);
+    .setting-box p {
+      margin: 0;
       font-size: 0.82rem;
-      color: var(--texto-mutado);
+      color: var(--ink-2);
     }
 
-    .toast-container {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 2000;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: none;
-    }
-
-    .toast-card {
-      background: var(--bg-card);
-      border: 1px solid var(--borda-laranja);
-      border-radius: 14px;
-      padding: 14px 20px;
+    /* Mini-Player */
+    .mini-player {
+      border-top: 1px solid var(--border);
+      background: var(--s1);
+      padding: 10px 18px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      box-shadow: var(--sombra-card), var(--sombra-neon-sm);
-      animation: slideIn 0.3s ease;
-      color: #fff;
-      font-size: 0.9rem;
-      font-weight: 600;
-      pointer-events: auto;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
-    @keyframes slideIn {
-      from { transform: translateX(50px); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
+    .mp-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mp-cover {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--crimson-soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--crimson);
+      flex-shrink: 0;
+    }
+
+    .mp-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 380px;
+    }
+
+    .mp-play {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--crimson-solid);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mp-scrubber {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--s3);
+      overflow: hidden;
+    }
+
+    .mp-scrubber-fill {
+      height: 100%;
+      width: 38%;
+      background: var(--crimson);
+      transition: width 250ms linear;
+    }
+
+    .mp-time {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    /* Mobile Android Preview */
+    .android-stage {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 28px;
+      align-items: center;
+      padding: 26px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--s1);
+    }
+
+    .phone-frame {
+      border-radius: 32px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .phone-notch {
+      width: 72px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--s3);
+      margin: 0 auto 2px;
+    }
+
+    .phone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .phone-card {
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+    }
+
+    .phone-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+
+    .phone-bottom-nav span.is-active {
+      color: var(--crimson-text);
+      font-weight: 600;
+    }
+
+    .android-notes h2 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+
+    .android-notes p {
+      margin: 0 0 16px;
+      color: var(--ink-2);
+    }
+
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 20px;
+      display: grid;
+      gap: 9px;
+      color: var(--ink-2);
+      font-size: 0.92rem;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .check-list svg {
+      color: var(--emerald);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    /* Features Section */
+    .section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      letter-spacing: -0.025em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--ink-2);
+      max-width: 64ch;
+    }
+
+    .feature-rows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-block {
+      padding: 22px;
+      border-radius: 14px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+    }
+
+    .feature-block h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feature-block h3 svg {
+      color: var(--crimson);
+      flex-shrink: 0;
+    }
+
+    .feature-block p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 0.93rem;
+    }
+
+    /* Downloads Section */
+    .downloads-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .dl-card {
+      padding: 26px;
+      border-radius: 16px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dl-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dl-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+    }
+
+    .dl-specs {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .dl-card p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 0.92rem;
+    }
+
+    .dl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .dl-note {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
     }
 
     @media (max-width: 900px) {
-      .nav-links {
+      .site-nav {
         display: none;
       }
-      .banner-mobile {
-        grid-template-columns: 1fr;
-        padding: 36px 24px;
-      }
-      .feedback-grid {
+      .win-body {
         grid-template-columns: 1fr;
       }
-      .rodape-grid {
+      .win-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-spacer,
+      .engine-pill {
+        display: none;
+      }
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+      }
+      .sample-results,
+      .lib-grid,
+      .settings-grid,
+      .feature-rows,
+      .downloads-grid,
+      .android-stage {
         grid-template-columns: 1fr;
       }
-      .mockup-corpo {
-        grid-template-columns: 50px 1fr;
+      .phone-frame {
+        max-width: 340px;
+        margin-inline: auto;
       }
     }
   </style>
 </head>
 <body>
-
-  <header class="cabecalho-principal">
-    <div class="container nav-wrapper">
-      <a href="#" class="logo-container">
-        <div class="logo-icone">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-        </div>
-        <div class="logo-texto">YOU SAVE <span>PLAY</span></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="YSP — You Save Play">
+        <svg width="34" height="34" viewBox="0 0 108 108" fill="none" aria-hidden="true">
+          <rect width="108" height="108" rx="24" fill="#15151A" stroke="#2A2A36" stroke-width="3" />
+          <circle cx="54" cy="54" r="36" fill="#FF3B5C" fill-opacity="0.18" />
+          <path d="M43 34L73 51.5L43 69Z" fill="#FF3B5C" />
+          <rect x="36" y="75" width="36" height="5" rx="2" fill="#F5F5F7" />
+        </svg>
+        <span class="brand-title">YSP <span class="brand-sub">v1.0.0</span></span>
       </a>
 
-      <ul class="nav-links">
-        <li><a href="#recursos">Recursos</a></li>
-        <li><a href="#mockup">Interface</a></li>
-        <li><a href="#mobile">Mobile</a></li>
-        <li><a href="#roadmap">Roadmap</a></li>
-        <li><a href="#feedback">Bugs & Sugestões</a></li>
-      </ul>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="#demonstracao">Demonstração</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#downloads">Downloads</a>
+        <a href="https://jonasmikea.github.io/Projetos_DEV_JM/" target="_blank" rel="noopener noreferrer">Projetos DEV-JM</a>
+      </nav>
 
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <a 
-          href="https://github.com/jonasmikea/PROJETO_YSP/releases/download/v1.0.1/You-Save-Play-Setup-1.0.1.exe" 
-          download="You-Save-Play-Setup-1.0.1.exe"
-          class="btn-acao btn-laranja"
-          title="Download direto do executável Windows"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Baixar v1.0.1 (.exe)
-        </a>
+      <div class="header-actions">
+        <a class="btn btn-secondary btn-sm" href="https://github.com/jonasmikea/PROJETO_YSP" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="#downloads">Baixar YSP</a>
       </div>
     </div>
   </header>
 
-  <section class="hero-secao">
-    <div class="container">
-      <div class="badge-destaque">
-        <span class="ponto-verde"></span>
-        Versão 1.0.1 Estável com Python & FFmpeg 100% Embutidos
-      </div>
-
-      <h1 class="hero-titulo">
-        O seu centro definitivo de <span>download e reprodução</span> de mídias.
-      </h1>
-
-      <p class="hero-subtitulo">
-        Transfira músicas (MP3) e vídeos (MP4) do YouTube com capas automáticas em alta definição. Desfrute de biblioteca inteligente, miniplayer estilo vinil retrô e reprodutor completo sem complicações.
-      </p>
-
-      <div class="hero-acoes">
-        <a 
-          href="https://github.com/jonasmikea/PROJETO_YSP/releases/download/v1.0.1/You-Save-Play-Setup-1.0.1.exe" 
-          download="You-Save-Play-Setup-1.0.1.exe"
-          class="btn-acao btn-laranja" 
-          style="padding: 14px 32px; font-size: 1.05rem;"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Baixar para Windows (64-bit)
-        </a>
-        <a href="#mobile" class="btn-acao btn-outline" style="padding: 14px 28px; font-size: 1.05rem;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-            <line x1="12" y1="18" x2="12.01" y2="18"></line>
-          </svg>
-          Em breve no Mobile
-        </a>
-      </div>
-
-      <div class="hero-detalhe-download">
-        Download direto do instalador NSIS • 100% livre de configurações manuais
-      </div>
-
-      <!-- Mockup da Interface do Aplicativo YSP -->
-      <div class="mockup-wrapper" id="mockup">
-        <div class="mockup-janela-topo">
-          <div class="bolinha-janela b-vermelha"></div>
-          <div class="bolinha-janela b-amarela"></div>
-          <div class="bolinha-janela b-verde"></div>
-          <div class="mockup-janela-titulo">You Save Play - v1.0.1 (Ambiente Autônomo)</div>
-        </div>
-
-        <div class="mockup-corpo">
-          <div class="mockup-dock">
-            <div class="dock-icon ativo" title="Transferir Mídias">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
-                <polyline points="7 11 12 16 17 11"></polyline>
-                <line x1="12" y1="4" x2="12" y2="16"></line>
-              </svg>
-            </div>
-            <div class="dock-icon" title="Biblioteca">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"></path>
-                <circle cx="6" cy="18" r="3"></circle>
-                <circle cx="18" cy="16" r="3"></circle>
-              </svg>
-            </div>
-            <div class="dock-icon" title="Playlists">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="8" y1="6" x2="21" y2="6"></line>
-                <line x1="8" y1="12" x2="21" y2="12"></line>
-                <line x1="8" y1="18" x2="21" y2="18"></line>
-                <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                <line x1="3" y1="18" x2="3.01" y2="18"></line>
-              </svg>
-            </div>
+  <main id="top">
+    <section class="hero" id="demonstracao">
+      <div class="container">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <h1>You Save Play</h1>
+            <p>Baixe vídeos em até 4K, áudios com capa e playlists inteiras de mais de 1.000 sites — com navegador embutido, player Media3 e Picture-in-Picture para Windows e Android.</p>
           </div>
-
-          <div class="mockup-conteudo">
-            <div class="mockup-header-search">
-              <input type="text" class="mockup-input" placeholder="Cole qualquer link do YouTube ou pesquisa aqui..." value="https://www.youtube.com/watch?v=..." readonly>
-              <button class="mockup-btn-search">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                Buscar
-              </button>
-            </div>
-
-            <div class="mockup-grade-cards">
-              <div class="mockup-card-midia tocando">
-                <div class="mockup-capa-midia">
-                  <span class="mockup-badge-ext">MP3 320k</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--laranja-neon)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polygon points="10 8 16 12 10 16 10 8"></polygon>
-                  </svg>
-                </div>
-                <div class="mockup-card-info">
-                  <h4>Sintonia Synthwave Retro</h4>
-                  <p>YSP Soundscape • 03:45</p>
-                </div>
-              </div>
-
-              <div class="mockup-card-midia">
-                <div class="mockup-capa-midia">
-                  <span class="mockup-badge-ext">MP4 1080p</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
-                    <line x1="7" y1="2" x2="7" y2="22"></line>
-                    <line x1="17" y1="2" x2="17" y2="22"></line>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                  </svg>
-                </div>
-                <div class="mockup-card-info">
-                  <h4>Cyberpunk City Loop</h4>
-                  <p>Neon Visuals • 10:00</p>
-                </div>
-              </div>
-
-              <div class="mockup-card-midia">
-                <div class="mockup-capa-midia">
-                  <span class="mockup-badge-ext">MP3 192k</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 18V5l12-2v13"></path>
-                    <circle cx="6" cy="18" r="3"></circle>
-                    <circle cx="18" cy="16" r="3"></circle>
-                  </svg>
-                </div>
-                <div class="mockup-card-info">
-                  <h4>Chillhop Beats to Relax</h4>
-                  <p>Lofi Station • 02:30</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="mockup-miniplayer">
-              <div class="mockup-player-esq">
-                <div class="disco-vinil-mini"></div>
-                <div>
-                  <strong style="font-size: 0.82rem; display: block;">Sintonia Synthwave Retro</strong>
-                  <span style="font-size: 0.7rem; color: var(--texto-secundario);">Tocando agora • MP3</span>
-                </div>
-              </div>
-              <div class="mockup-player-centro">
-                <button class="btn-play-neon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <rect x="6" y="4" width="4" height="16"></rect>
-                    <rect x="14" y="4" width="4" height="16"></rect>
-                  </svg>
-                </button>
-                <div class="mockup-barra-progresso">
-                  <div class="mockup-progresso-ativo"></div>
-                </div>
-              </div>
-              <div style="font-size: 0.75rem; color: var(--laranja-neon); font-weight: 700;">
-                02:26 / 03:45
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao-recursos" id="recursos">
-    <div class="container">
-      <div class="secao-cabecalho">
-        <span class="secao-subtitulo-tag">Engenharia Autônoma</span>
-        <h2 class="secao-titulo">Feito para quem ama música e praticidade</h2>
-      </div>
-
-      <div class="grade-recursos">
-        <div class="card-recurso">
-          <div class="icone-recurso">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-              <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-              <line x1="6" y1="6" x2="6.01" y2="6"></line>
-              <line x1="6" y1="18" x2="6.01" y2="18"></line>
-            </svg>
-          </div>
-          <h3>Python & FFmpeg Embutidos</h3>
-          <p>Diga adeus à necessidade de configurar PATH ou instalar pacotes adicionais. O YSP vem com seu próprio runtime portátil isolado.</p>
-        </div>
-
-        <div class="card-recurso">
-          <div class="icone-recurso">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </div>
-          <h3>Miniplayer Vinil & Anel Neon</h3>
-          <p>Miniplayer persistente na parte inferior com efeito de disco vinil retrô giratório, controle fino de volume e suporte a tela cheia para vídeos MP4.</p>
-        </div>
-
-        <div class="card-recurso">
-          <div class="icone-recurso">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
-          </div>
-          <h3>Playlists & Favoritos Automáticos</h3>
-          <p>Crie coleções personalizadas ou aperte o coração no miniplayer para adicionar à playlist inteligente "Músicas Favoritas" instantaneamente.</p>
-        </div>
-
-        <div class="card-recurso">
-          <div class="icone-recurso">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-            </svg>
-          </div>
-          <h3>Atualizações Automáticas Silenciosas</h3>
-          <p>Sincronizado com o GitHub Releases. Novas versões e melhorias são baixadas em segundo plano para você atualizar em apenas um clique.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao-mobile" id="mobile">
-    <div class="container">
-      <div class="banner-mobile">
-        <div class="mobile-info">
-          <span class="secao-subtitulo-tag">Nova Fronteira</span>
-          <h2>O You Save Play está chegando ao seu smartphone.</h2>
-          <p>
-            Estamos projetando a versão móvel para Android (APK direto e Play Store) e iOS. Reprodução offline com tela apagada, economia de dados e sincronização de playlists com o aplicativo desktop.
-          </p>
-
-          <form class="form-aviso-mobile" id="formMobile">
-            <input type="email" id="emailMobile" placeholder="Digite seu melhor e-mail..." required>
-            <button type="submit" class="btn-acao btn-laranja">Avise-me</button>
-          </form>
-          <span style="display:block; font-size:0.75rem; color:var(--texto-mutado); margin-top:10px;">Prometemos zero spam. Apenas o aviso de lançamento do APK.</span>
-        </div>
-
-        <div>
-          <div class="mockup-celular">
-            <div class="celular-notch"></div>
-            <div class="celular-mini-app">
-              <div style="font-size:0.75rem; font-weight:800; color:var(--laranja-neon); margin-bottom:4px;">YSP MOBILE PREVIEW</div>
-              <div class="celular-item">
-                <div class="celular-item-capa"></div>
-                <div style="font-size:0.7rem;">
-                  <strong>Playlist Offline</strong>
-                  <div style="color:var(--texto-mutado);">24 faixas salvas</div>
-                </div>
-              </div>
-              <div class="celular-item">
-                <div class="celular-item-capa" style="background:#3b82f6;"></div>
-                <div style="font-size:0.7rem;">
-                  <strong>Favoritas</strong>
-                  <div style="color:var(--texto-mutado);">Pronto para tocar</div>
-                </div>
-              </div>
-            </div>
-            <div style="text-align:center; font-size:0.65rem; color:var(--texto-mutado);">
-              Android 10+ / iOS 15+
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao-roadmap" id="roadmap">
-    <div class="container">
-      <div class="secao-cabecalho">
-        <span class="secao-subtitulo-tag">Evolução Contínua</span>
-        <h2 class="secao-titulo">Roadmap do Projeto</h2>
-      </div>
-
-      <div class="linha-tempo">
-        <div class="card-fase">
-          <span class="fase-badge">v1.0.0 (Concluída)</span>
-          <h4>Lançamento Inicial</h4>
-          <ul>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sucesso)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              Core com Electron + Vue.js
-            </li>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sucesso)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              Download MP3 e MP4 via yt-dlp
-            </li>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sucesso)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              Miniplayer retrô e visualizador de vídeo
-            </li>
-          </ul>
-        </div>
-
-        <div class="card-fase atual">
-          <span class="fase-badge">v1.0.1 (Atual)</span>
-          <h4>Totalmente Autônomo</h4>
-          <ul>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--laranja-neon)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              Python e FFmpeg embutidos em extraResources
-            </li>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--laranja-neon)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              Auto-update funcional via GitHub Releases
-            </li>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--laranja-neon)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              Playlist persistente de Favoritos
-            </li>
-          </ul>
-        </div>
-
-        <div class="card-fase">
-          <span class="fase-badge">v1.1.0 (Em Desenvolvimento)</span>
-          <h4>Recursos Pro Desktop</h4>
-          <ul>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--azul-destaque)" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>
-              Atalhos globais de teclado multimídia
-            </li>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--azul-destaque)" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>
-              Equalizador gráfico de áudio de 10 bandas
-            </li>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--azul-destaque)" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>
-              Exportação e importação de listas M3U
-            </li>
-          </ul>
-        </div>
-
-        <div class="card-fase">
-          <span class="fase-badge">v2.0.0 (Planejado)</span>
-          <h4>Ecossistema YSP Mobile</h4>
-          <ul>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--texto-mutado)" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>
-              Aplicativo nativo Android (APK gratuito)
-            </li>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--texto-mutado)" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>
-              Sincronização em rede local (Wi-Fi Sync)
-            </li>
-            <li>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--texto-mutado)" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>
-              Suporte a CarPlay e Android Auto
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao-feedback" id="feedback">
-    <div class="container">
-      <div class="secao-cabecalho">
-        <span class="secao-subtitulo-tag">Voz da Comunidade</span>
-        <h2 class="secao-titulo">Sugestões de Recursos & Relato de Bugs</h2>
-        <p style="color:var(--texto-secundario); max-width:640px; margin:12px auto 0;">
-          Você ajuda a construir o YSP! O formulário abaixo envia sua mensagem diretamente por e-mail para <strong>jonamikeafilho00@gmail.com</strong> e armazena sua contribuição no feed público.
-        </p>
-      </div>
-
-      <div class="feedback-grid">
-        <!-- Formulário Nativo FormSubmit para jonamikeafilho00@gmail.com -->
-        <div class="feedback-form-card">
-          <h3 style="font-size: 1.3rem; margin-bottom: 20px; font-weight: 700;">Envie seu Feedback</h3>
-
-          <form 
-            action="https://formsubmit.co/jonamikeafilho00@gmail.com" 
-            method="POST" 
-            id="formFeedback"
-          >
-            <!-- Configurações Ocultas do FormSubmit -->
-            <input type="hidden" name="_captcha" value="false">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_subject" value="[YSP Feedback] Novo Relato de Bug ou Sugestao">
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-              <div class="form-grupo">
-                <label for="campoNome">Seu Nome / Nick</label>
-                <input type="text" id="campoNome" name="Nome_ou_Nick" class="form-controle" placeholder="Ex: Jonas" required>
-              </div>
-              <div class="form-grupo">
-                <label for="campoEmail">Seu E-mail (opcional)</label>
-                <input type="email" id="campoEmail" name="Email_Contato" class="form-controle" placeholder="seu@email.com">
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-              <div class="form-grupo">
-                <label for="campoTipo">Tipo do Feedback</label>
-                <select id="campoTipo" name="Tipo_Feedback" class="form-controle" required>
-                  <option value="sugestao">💡 Sugestão / Ideia</option>
-                  <option value="bug">🐛 Relato de Bug / Erro</option>
-                  <option value="outro">💬 Outro Comentário</option>
-                </select>
-              </div>
-              <div class="form-grupo">
-                <label for="campoVersao">Versão do YSP</label>
-                <input type="text" id="campoVersao" name="Versao_YSP" class="form-controle" value="v1.0.1 (Windows)" required>
-              </div>
-            </div>
-
-            <div class="form-grupo">
-              <label for="campoTitulo">Título Resumido</label>
-              <input type="text" id="campoTitulo" name="Titulo_Relato" class="form-controle" placeholder="Ex: Adicionar modo escuro com tom roxo..." required>
-            </div>
-
-            <div class="form-grupo">
-              <label for="campoDescricao">Descrição Detalhada</label>
-              <textarea id="campoDescricao" name="Descricao_Detalhada" class="form-controle" placeholder="Descreva sua sugestão ou como reproduzir o erro encontrado com clareza..." required></textarea>
-            </div>
-
-            <button type="submit" id="btnEnviarFeedback" class="btn-acao btn-laranja" style="width: 100%; justify-content: center; padding: 14px; margin-top: 8px;">
-              Enviar Relato por E-mail
-            </button>
-          </form>
-
-          <div style="margin-top: 20px; text-align: center;">
-            <a href="https://github.com/jonasmikea/PROJETO_YSP/issues" target="_blank" rel="noopener" style="font-size: 0.85rem; color: var(--texto-secundario); text-decoration: underline;">
-              Ou prefere abrir uma Issue formal no repositório GitHub?
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#downloads">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              Baixar para Windows
             </a>
+            <a class="btn btn-secondary" href="#downloads">Baixar APK Android</a>
           </div>
         </div>
 
-        <!-- Feed Interativo de Feedbacks -->
-        <div>
-          <div class="feed-controles">
-            <span style="font-size: 0.95rem; font-weight: 700;">Feed da Comunidade (<span id="totalFeedbacks">0</span>)</span>
-            <div class="feed-filtros">
-              <button class="btn-filtro ativo" data-filtro="todos">Todos</button>
-              <button class="btn-filtro" data-filtro="sugestao">Sugestões</button>
-              <button class="btn-filtro" data-filtro="bug">Bugs</button>
-            </div>
+        <div class="demo-controls">
+          <div class="platform-switch" role="tablist" aria-label="Escolher plataforma na demonstração">
+            <button id="switchDesktop" class="switch-btn is-active" type="button" role="tab" aria-selected="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              Windows Desktop
+            </button>
+            <button id="switchAndroid" class="switch-btn" type="button" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+              Android App
+            </button>
           </div>
-
-          <div class="feedback-feed" id="listaFeedbacks">
-            <!-- Renderizado dinamicamente via JavaScript -->
-          </div>
+          <span class="demo-hint">Prévia interativa — clique nas abas e no mini-player</span>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <footer class="rodape-principal">
-    <div class="container">
-      <div class="rodape-grid">
-        <div class="rodape-sobre">
-          <div class="logo-container" style="margin-bottom: 8px;">
-            <div class="logo-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        <!-- Windows Desktop Interactive Mockup -->
+        <div id="desktopShowcase" class="app-window">
+          <div class="win-titlebar">
+            <div class="win-brand">
+              <svg width="16" height="16" viewBox="0 0 108 108" fill="none" aria-hidden="true">
+                <rect width="108" height="108" rx="24" fill="#15151A" />
+                <path d="M43 34L73 51.5L43 69Z" fill="#FF3B5C" />
+                <rect x="36" y="75" width="36" height="6" rx="2" fill="#F5F5F7" />
               </svg>
+              <span>YSP — You Save Play</span>
             </div>
-            <div class="logo-texto">YOU SAVE <span>PLAY</span></div>
+            <div class="win-controls" aria-hidden="true">
+              <span>─</span>
+              <span>□</span>
+              <span>×</span>
+            </div>
           </div>
-          <p>
-            Software autônomo e de código aberto desenvolvido para download eficiente, organização de playlists e reprodução contínua de áudio e vídeo.
-          </p>
+
+          <div class="win-body">
+            <aside class="win-sidebar" aria-label="Abas do aplicativo">
+              <button class="nav-item is-active" type="button" data-tab="home">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  Início
+                </span>
+              </button>
+              <button class="nav-item" type="button" data-tab="browser">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></svg>
+                  Navegador
+                </span>
+              </button>
+              <button class="nav-item" type="button" data-tab="downloads">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                  Downloads
+                </span>
+                <span class="nav-badge" id="dlCountBadge">2</span>
+              </button>
+              <button class="nav-item" type="button" data-tab="library">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+                  Biblioteca
+                </span>
+              </button>
+
+              <div class="sidebar-spacer"></div>
+
+              <button class="nav-item" type="button" data-tab="settings">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  Configurações
+                </span>
+              </button>
+
+              <div class="engine-pill">
+                <span>yt-dlp + FFmpeg</span>
+                <span class="status-dot" title="Motor ativo"></span>
+              </div>
+            </aside>
+
+            <div class="win-stage">
+              <!-- Tab: Início -->
+              <div class="win-view" data-panel="home">
+                <h2 class="view-title">Explorar e Baixar</h2>
+                <p class="view-sub">Busque no YouTube sem API Key ou cole um link de vídeo, música ou playlist inteira.</p>
+
+                <div class="mock-search">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF3B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input id="mockSearchInput" type="text" value="lofi synthwave session 4k" aria-label="Simular busca no YSP" />
+                  <button class="btn btn-primary btn-sm" id="mockAnalyzeBtn" type="button">Analisar</button>
+                </div>
+
+                <div class="shortcuts-row">
+                  <button class="site-chip" type="button" data-url="https://www.youtube.com/watch?v=ysp-demo"><span class="chip-dot" style="background:#FF0033"></span>YouTube</button>
+                  <button class="site-chip" type="button" data-url="https://music.youtube.com/playlist?list=YSP"><span class="chip-dot" style="background:#FF3B5C"></span>YT Music</button>
+                  <button class="site-chip" type="button" data-url="https://www.instagram.com/reel/ysp"><span class="chip-dot" style="background:#E1306C"></span>Instagram</button>
+                  <button class="site-chip" type="button" data-url="https://www.tiktok.com/@ysp"><span class="chip-dot" style="background:#25F4EE"></span>TikTok</button>
+                  <button class="site-chip" type="button" data-url="https://soundcloud.com/ysp"><span class="chip-dot" style="background:#FF6600"></span>SoundCloud</button>
+                  <button class="site-chip" type="button" data-url="https://vimeo.com/ysp"><span class="chip-dot" style="background:#1AB7EA"></span>Vimeo</button>
+                </div>
+
+                <div class="sample-results">
+                  <div class="media-row">
+                    <div class="media-meta">
+                      <p class="media-name">Synthwave Night Drive — 4K HDR</p>
+                      <span class="media-info">38:14 · YouTube · 2160p / MP3 320k</span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="button" data-play="Synthwave Night Drive — 4K HDR" data-artist="Neon Tape · 38:14">Tocar</button>
+                  </div>
+                  <div class="media-row">
+                    <div class="media-meta">
+                      <p class="media-name">Playlist: Foco &amp; Código (24 faixas)</p>
+                      <span class="media-info">Playlist · Pular duplicados · Subpasta</span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="button" data-play="Foco & Código — Faixa 01" data-artist="Playlist YSP · 03:42">Ouvir</button>
+                  </div>
+                </div>
+
+                <div class="format-picker" id="formatPicker">
+                  <div>
+                    <strong style="font-size:0.86rem;">Formato selecionado:</strong>
+                    <span id="selectedFormatLabel" class="media-info" style="margin-left:6px;">MP4 1080p (Full HD)</span>
+                  </div>
+                  <div class="format-pills">
+                    <button class="fmt-btn" type="button" data-fmt="MP4 4K (2160p)">4K MP4</button>
+                    <button class="fmt-btn is-active" type="button" data-fmt="MP4 1080p (Full HD)">1080p MP4</button>
+                    <button class="fmt-btn" type="button" data-fmt="MP3 320 kbps + Capa ID3">MP3 320k</button>
+                    <button class="fmt-btn" type="button" data-fmt="OPUS / M4A Original">OPUS</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab: Navegador -->
+              <div class="win-view" data-panel="browser" hidden>
+                <h2 class="view-title">Navegador Embutido</h2>
+                <p class="view-sub">Navegue normalmente em sites de vídeo e áudio; o YSP detecta a mídia e libera o botão flutuante.</p>
+                <div class="browser-bar">
+                  <span style="color:var(--emerald);">HTTPS</span>
+                  <span>https://www.youtube.com/watch?v=ysp-studio-session</span>
+                </div>
+                <div class="browser-canvas">
+                  <div class="video-stage-mock">
+                    <div>
+                      <strong style="display:block;font-size:0.96rem;">Mídia detectada na página ativa</strong>
+                      <span class="media-info">Stream HLS/DASH disponível · Vídeo até 4K + Áudio separado</span>
+                    </div>
+                    <button class="floating-detect" type="button" data-jump="downloads">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                      Baixar / Stream
+                    </button>
+                  </div>
+                  <span class="media-info">Compatível com YouTube, YT Music, Instagram, TikTok, SoundCloud, Vimeo e +1.000 sites.</span>
+                </div>
+              </div>
+
+              <!-- Tab: Downloads -->
+              <div class="win-view" data-panel="downloads" hidden>
+                <h2 class="view-title">Fila de Downloads</h2>
+                <p class="view-sub">Execução em segundo plano com conversão FFmpeg, metadados ID3 e salvamento direto na Biblioteca.</p>
+                <div class="dl-list">
+                  <div class="dl-item">
+                    <div class="dl-head">
+                      <strong style="font-size:0.9rem;">Synthwave Night Drive — 4K HDR.mp4</strong>
+                      <span class="tag-badge tag-crimson">4K MP4 · 76%</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:76%"></div></div>
+                    <span class="media-info">yt-dlp + Aria2c · 14,8 MB/s · 312 MB / 410 MB</span>
+                  </div>
+                  <div class="dl-item">
+                    <div class="dl-head">
+                      <strong style="font-size:0.9rem;">Playlist Foco &amp; Código (24 faixas)</strong>
+                      <span class="tag-badge tag-amber">MP3 320k · 11/24</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:46%"></div></div>
+                    <span class="media-info">FFmpeg + Capa embutida · Pulando 2 duplicados</span>
+                  </div>
+                  <div class="dl-item">
+                    <div class="dl-head">
+                      <strong style="font-size:0.9rem;">Acústico Ao Vivo — Sessão Completa.mp3</strong>
+                      <span class="tag-badge tag-emerald">Concluído</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill is-done" style="width:100%"></div></div>
+                    <span class="media-info">Salvo em Music/YSP · Adicionado automaticamente à Biblioteca</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab: Biblioteca -->
+              <div class="win-view" data-panel="library" hidden>
+                <h2 class="view-title">Biblioteca Offline</h2>
+                <p class="view-sub">Seus vídeos, áudios, playlists personalizadas e histórico com retomada exata de onde parou.</p>
+                <div class="lib-tabs">
+                  <span class="fmt-btn is-active">Vídeos</span>
+                  <span class="fmt-btn">Áudios</span>
+                  <span class="fmt-btn">Playlists</span>
+                  <span class="fmt-btn">Histórico</span>
+                </div>
+                <div class="lib-grid">
+                  <div class="media-row">
+                    <div class="media-meta">
+                      <p class="media-name">Documentário Espaço 4K.mp4</p>
+                      <span class="media-info">42:10 · Retomar em 18:24</span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="button" data-play="Documentário Espaço 4K" data-artist="Biblioteca · Vídeo 4K">Abrir</button>
+                  </div>
+                  <div class="media-row">
+                    <div class="media-meta">
+                      <p class="media-name">Acústico Ao Vivo.mp3</p>
+                      <span class="media-info">MP3 320k · 12,4 MB</span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="button" data-play="Acústico Ao Vivo" data-artist="Music/YSP · MP3 320k">Tocar</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab: Configurações -->
+              <div class="win-view" data-panel="settings" hidden>
+                <h2 class="view-title">Configurações</h2>
+                <p class="view-sub">Controle total do motor de extração, pastas de destino e preferências de reprodução.</p>
+                <div class="settings-grid">
+                  <div class="setting-box">
+                    <h4>Motor de Extração</h4>
+                    <p>Alterne entre <code>yt-dlp</code>, <code>youtube-dl</code> ou informe um executável <code>.exe</code> personalizado.</p>
+                  </div>
+                  <div class="setting-box">
+                    <h4>Exportação Organizada</h4>
+                    <p>Subpastas automáticas para playlists e integração direta com o Windows Explorer / MediaStore Android.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Persistent Mini-Player -->
+              <div class="mini-player">
+                <div class="mp-track">
+                  <div class="mp-cover" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                  <div>
+                    <div id="mpTitle" style="font-size:0.84rem;font-weight:600;">Synthwave Night Drive — 4K HDR</div>
+                    <div id="mpArtist" class="media-info">Streaming pré-download · PiP disponível</div>
+                  </div>
+                </div>
+
+                <div class="mp-controls">
+                  <button id="mpPlayBtn" class="mp-play" type="button" aria-label="Reproduzir ou pausar prévia">
+                    <svg id="mpPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <div class="mp-scrubber"><div id="mpFill" class="mp-scrubber-fill"></div></div>
+                  <span id="mpTime" class="mp-time">01:26 / 03:45</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="rodape-coluna">
-          <h5>Navegação</h5>
-          <ul>
-            <li><a href="#recursos">Recursos</a></li>
-            <li><a href="#mockup">Interface</a></li>
-            <li><a href="#mobile">Versão Mobile</a></li>
-            <li><a href="#roadmap">Roadmap</a></li>
-            <li><a href="#feedback">Bugs & Sugestões</a></li>
-          </ul>
-        </div>
+        <!-- Android Mobile Preview -->
+        <div id="androidShowcase" class="android-stage" hidden>
+          <div class="phone-frame" aria-label="Prévia do app Android YSP">
+            <div class="phone-notch"></div>
+            <div class="phone-header">
+              <span>YSP · Android</span>
+              <span class="tag-badge tag-crimson">v1.0.0</span>
+            </div>
+            <div class="mock-search" style="padding:8px 10px;margin-bottom:0;border-radius:10px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF3B5C" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <span style="font-size:0.78rem;color:var(--ink-muted);">Colar link ou buscar no YouTube...</span>
+            </div>
+            <div class="phone-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:0.82rem;">Link detectado na área de transferência</strong>
+                <span class="tag-badge tag-emerald">Pronto</span>
+              </div>
+              <span class="media-info">Baixar MP4 1080p · MP3 320k · Stream</span>
+            </div>
+            <div class="phone-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:0.82rem;">Player em 2º plano + PiP</strong>
+                <span class="tag-badge tag-amber">Media3</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:4px;"><div class="progress-fill" style="width:62%"></div></div>
+              <span class="media-info">Gestos de brilho/volume · Controles na tela bloqueada</span>
+            </div>
+            <div class="phone-bottom-nav">
+              <span class="is-active">Início</span>
+              <span>Navegador</span>
+              <span>Downloads</span>
+              <span>Biblioteca</span>
+            </div>
+          </div>
 
-        <div class="rodape-coluna">
-          <h5>Download & Código</h5>
-          <ul>
-            <li>
-              <a href="https://github.com/jonasmikea/PROJETO_YSP/releases/download/v1.0.1/You-Save-Play-Setup-1.0.1.exe" download="You-Save-Play-Setup-1.0.1.exe" style="color:var(--laranja-neon); font-weight:700;">
-                Download Direto .EXE
-              </a>
-            </li>
-            <li><a href="https://github.com/jonasmikea/PROJETO_YSP" target="_blank" rel="noopener">Repositório GitHub</a></li>
-            <li><a href="https://github.com/jonasmikea/PROJETO_YSP/issues" target="_blank" rel="noopener">Rastreador de Issues</a></li>
-          </ul>
+          <div class="android-notes">
+            <h2>App Android nativo em Kotlin + Jetpack Compose</h2>
+            <p>A mesma experiência Obsidian + Crimson do PC, otimizada para toque, gestos e execução em segundo plano no celular.</p>
+            <ul class="check-list">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Motor <code>youtubedl-android</code> (<code>yt-dlp</code> + <code>FFmpeg</code> + <code>Aria2c</code>) com atualização do binário nas Configurações.</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Recebe links compartilhados direto do YouTube e outros apps (<code>ACTION_SEND</code>) + detecção automática da área de transferência.</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Player AndroidX Media3 com gestos verticais de brilho e volume, duplo toque (±10s), Picture-in-Picture automático e áudio com tela apagada.</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Exportação automática para <code>Movies/YSP</code> e <code>Music/YSP</code> via MediaStore.</span>
+              </li>
+            </ul>
+            <a class="btn btn-primary" href="#downloads">Baixar APK Android (v1.0.0)</a>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="rodape-copy">
-        Desenvolvido por Jonas Mikéa • Projeto de código aberto destinado a fins educacionais e uso pessoal.
+    <section class="section" id="recursos">
+      <div class="container">
+        <div class="section-head">
+          <h2>Feito para baixar rápido e reproduzir sem sair do app</h2>
+          <p>Paridade real de recursos entre a versão Windows Desktop e o aplicativo Android nativo.</p>
+        </div>
+
+        <div class="feature-rows">
+          <article class="feature-block">
+            <h3>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              Motor duplo de extração (+1.000 sites)
+            </h3>
+            <p>Baixe vídeos de 360p até 4K Ultra HD em MP4 ou extraia somente áudio em MP3 (128/192/320 kbps), M4A e OPUS com capa e tags ID3 embutidas automaticamente via FFmpeg.</p>
+          </article>
+
+          <article class="feature-block">
+            <h3>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></svg>
+              Playlists inteiras e navegador embutido
+            </h3>
+            <p>Selecione faixas específicas por checkbox, pule arquivos já baixados, organize em subpastas ou navegue pelo Chromium/WebView embutido com botão flutuante de captura.</p>
+          </article>
+
+          <article class="feature-block">
+            <h3>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Reprodutor integrado com PiP e Streaming
+            </h3>
+            <p>Assista ou ouça via streaming antes mesmo de baixar. Suporte a Picture-in-Picture, fila de reprodução, modo somente áudio em segundo plano, atalhos de teclado e Mini-Player persistente.</p>
+          </article>
+
+          <article class="feature-block">
+            <h3>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+              Biblioteca offline inteligente
+            </h3>
+            <p>Tudo organizado em Vídeos, Áudios, Playlists personalizadas e Histórico que retoma automaticamente do segundo exato onde você parou.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="downloads">
+      <div class="container">
+        <div class="section-head">
+          <h2>Baixar YSP — You Save Play</h2>
+          <p>Escolha sua plataforma. Downloads diretos e gratuitos hospedados via GitHub Releases.</p>
+        </div>
+
+        <div class="downloads-grid">
+          <article class="dl-card">
+            <div class="dl-card-head">
+              <h3>Windows (PC)</h3>
+              <span class="tag-badge tag-crimson">v1.0.0 · x64</span>
+            </div>
+            <div class="dl-specs">Windows 10 / 11 · Instalador (80,1 MB) ou Portátil (79,9 MB)</div>
+            <p>Construído com Electron + React + TypeScript. Inclui motor duplo (yt-dlp / youtube-dl), navegador Chromium embutido e integração com o Windows Explorer.</p>
+            <div class="dl-actions">
+              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.0.0/YSP-Setup-1.0.0.exe">
+                Baixar Instalador (.exe)
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.0.0/YSP-Portable-1.0.0.exe">
+                Versão Portátil (.exe)
+              </a>
+            </div>
+            <div class="dl-note">Caso o Windows SmartScreen exiba aviso por ser um app independente, clique em <strong>Mais informações → Executar assim mesmo</strong>.</div>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-card-head">
+              <h3>Android</h3>
+              <span class="tag-badge tag-emerald">v1.0.0 · APK</span>
+            </div>
+            <div class="dl-specs">Android 8.0+ (API 26+) · Universal APK (182 MB)</div>
+            <p>App nativo em Kotlin + Jetpack Compose + AndroidX Media3. Inclui yt-dlp, FFmpeg e Aria2c embarcados, Picture-in-Picture automático e player em segundo plano.</p>
+            <div class="dl-actions">
+              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-android-v1.0.0/app-debug.apk">
+                Baixar APK Android
+              </a>
+            </div>
+            <div class="dl-note">Após baixar no celular, abra o arquivo e permita <strong>Instalar apps desconhecidos</strong> se o Android solicitar.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>YSP — You Save Play · Parte do ecossistema Projetos DEV-JM</span>
+      <div class="footer-links">
+        <a href="https://jonasmikea.github.io/Projetos_DEV_JM/" target="_blank" rel="noopener noreferrer">Loja Projetos DEV-JM</a>
+        <a href="https://github.com/jonasmikea/PROJETO_YSP" target="_blank" rel="noopener noreferrer">GitHub PROJETO_YSP</a>
       </div>
     </div>
   </footer>
 
-  <div class="toast-container" id="toastContainer"></div>
-
   <script>
-    const FEEDBACKS_PADRAO = [
-      {
-        id: "fb_1",
-        tipo: "sugestao",
-        titulo: "Adicionar temporizador para desligar o player (Sleep Timer)",
-        descricao: "Gostaria que o YSP tivesse uma opção para parar a reprodução após 30 ou 60 minutos, muito útil para ouvir antes de dormir.",
-        versao: "v1.0.1",
-        data: "12/10/2026",
-        votos: 14,
-        status: "Planejado"
-      },
-      {
-        id: "fb_2",
-        tipo: "bug",
-        titulo: "Travamento leve ao carregar mais de 80 vídeos em playlist",
-        descricao: "Ao colar uma playlist com mais de 80 itens, a renderização da lista inicial dá uma pequena engasgada de 1 segundo.",
-        versao: "v1.0.1",
-        data: "13/10/2026",
-        votos: 8,
-        status: "Em Análise"
-      },
-      {
-        id: "fb_3",
-        tipo: "sugestao",
-        titulo: "Equalizador de 10 bandas com presets de graves",
-        descricao: "Seria excelente ter equalizador gráfico nativo para realçar o grave das faixas MP3 direto no app.",
-        versao: "v1.0.1",
-        data: "13/10/2026",
-        votos: 21,
-        status: "Planejado"
-      }
-    ];
+    // Platform switcher (Windows Desktop vs Android App)
+    const switchDesktop = document.getElementById("switchDesktop");
+    const switchAndroid = document.getElementById("switchAndroid");
+    const desktopShowcase = document.getElementById("desktopShowcase");
+    const androidShowcase = document.getElementById("androidShowcase");
 
-    function carregarFeedbacks() {
-      const salvos = localStorage.getItem('ysp_feedbacks');
-      if (salvos) {
-        try {
-          return JSON.parse(salvos);
-        } catch (e) {
-          return FEEDBACKS_PADRAO;
-        }
-      }
-      localStorage.setItem('ysp_feedbacks', JSON.stringify(FEEDBACKS_PADRAO));
-      return FEEDBACKS_PADRAO;
+    function setPlatform(mode) {
+      const isDesktop = mode === "desktop";
+      desktopShowcase.hidden = !isDesktop;
+      androidShowcase.hidden = isDesktop;
+      switchDesktop.classList.toggle("is-active", isDesktop);
+      switchAndroid.classList.toggle("is-active", !isDesktop);
+      switchDesktop.setAttribute("aria-selected", String(isDesktop));
+      switchAndroid.setAttribute("aria-selected", String(!isDesktop));
     }
 
-    function salvarFeedbacks(lista) {
-      localStorage.setItem('ysp_feedbacks', JSON.stringify(lista));
-    }
+    switchDesktop.addEventListener("click", () => setPlatform("desktop"));
+    switchAndroid.addEventListener("click", () => setPlatform("android"));
 
-    let feedbacksAtuais = carregarFeedbacks();
-    let filtroAtivo = "todos";
+    // Interactive Desktop sidebar tabs
+    const navButtons = document.querySelectorAll(".win-sidebar .nav-item[data-tab]");
+    const panels = document.querySelectorAll(".win-view[data-panel]");
 
-    function exibirToast(mensagem) {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      toast.className = 'toast-card';
-      toast.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--laranja-neon)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-        <span>${mensagem}</span>
-      `;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(10px)';
-        toast.style.transition = 'all 0.3s ease';
-        setTimeout(() => toast.remove(), 300);
-      }, 4000);
-    }
-
-    function renderizarFeedbacks() {
-      const container = document.getElementById('listaFeedbacks');
-      const contador = document.getElementById('totalFeedbacks');
-      container.innerHTML = '';
-
-      let listaFiltrada = feedbacksAtuais;
-      if (filtroAtivo !== 'todos') {
-        listaFiltrada = feedbacksAtuais.filter(item => item.tipo === filtroAtivo);
-      }
-
-      contador.textContent = listaFiltrada.length;
-
-      if (listaFiltrada.length === 0) {
-        container.innerHTML = `
-          <div style="text-align: center; padding: 40px; color: var(--texto-secundario); background: var(--bg-card); border-radius: 16px; border: 1px solid var(--borda-suave);">
-            Nenhum relato encontrado nesta categoria. Seja o primeiro a enviar!
-          </div>
-        `;
-        return;
-      }
-
-      listaFiltrada.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'card-item-feedback';
-
-        let classeTag = 'tag-outro';
-        let rotuloTag = 'Comentário';
-        if (item.tipo === 'sugestao') {
-          classeTag = 'tag-sugestao';
-          rotuloTag = '💡 Sugestão';
-        } else if (item.tipo === 'bug') {
-          classeTag = 'tag-bug';
-          rotuloTag = '🐛 Bug';
-        }
-
-        let classeStatus = 'tag-analise';
-        if (item.status === 'Resolvido') classeStatus = 'tag-resolvido';
-
-        card.innerHTML = `
-          <div class="item-feedback-topo">
-            <span class="tag-status ${classeTag}">${rotuloTag}</span>
-            <span class="tag-status ${classeStatus}">${item.status || 'Em Análise'}</span>
-          </div>
-          <h4 class="item-feedback-titulo">${escapeHTML(item.titulo)}</h4>
-          <p class="item-feedback-desc">${escapeHTML(item.descricao)}</p>
-          <div class="item-feedback-rodape">
-            <span>Enviado em ${item.data} • ${item.versao}</span>
-            <button class="btn-votar" onclick="votarFeedback('${item.id}')">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-              </svg>
-              <span>${item.votos || 0}</span>
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
+    function openTab(tabId) {
+      navButtons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.tab === tabId));
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== tabId;
       });
     }
 
-    function escapeHTML(str) {
-      return (str || '').replace(/[&<>'"]/g, 
-        tag => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          "'": '&#39;',
-          '"': '&quot;'
-        }[tag] || tag)
-      );
-    }
-
-    window.votarFeedback = function(id) {
-      const item = feedbacksAtuais.find(f => f.id === id);
-      if (item) {
-        item.votos = (item.votos || 0) + 1;
-        salvarFeedbacks(feedbacksAtuais);
-        renderizarFeedbacks();
-        exibirToast("Voto computado com sucesso!");
-      }
-    };
-
-    // Antes de submeter o formulário nativo ao FormSubmit, salvamos a entrada no mural local
-    document.getElementById('formFeedback').addEventListener('submit', function() {
-      const tipo = document.getElementById('campoTipo').value;
-      const titulo = document.getElementById('campoTitulo').value.trim();
-      const desc = document.getElementById('campoDescricao').value.trim();
-      const versao = document.getElementById('campoVersao').value.trim();
-
-      if (titulo && desc) {
-        const novo = {
-          id: "fb_" + Date.now(),
-          tipo: tipo,
-          titulo: titulo,
-          descricao: desc,
-          versao: versao || "v1.0.1",
-          data: new Date().toLocaleDateString('pt-BR'),
-          votos: 1,
-          status: "Em Análise"
-        };
-        feedbacksAtuais.unshift(novo);
-        salvarFeedbacks(feedbacksAtuais);
-      }
+    navButtons.forEach((btn) => btn.addEventListener("click", () => openTab(btn.dataset.tab)));
+    document.querySelectorAll("[data-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => openTab(btn.dataset.jump));
     });
 
-    document.getElementById('formMobile').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const email = document.getElementById('emailMobile').value.trim();
-      if (!email) return;
-
-      const listaInscritos = JSON.parse(localStorage.getItem('ysp_mobile_subscribers') || '[]');
-      if (!listaInscritos.includes(email)) {
-        listaInscritos.push(email);
-        localStorage.setItem('ysp_mobile_subscribers', JSON.stringify(listaInscritos));
-      }
-
-      this.reset();
-      exibirToast("Pronto! Você será avisado quando o APK for disponibilizado.");
-    });
-
-    document.querySelectorAll('.btn-filtro').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
-        this.classList.add('ativo');
-        filtroAtivo = this.dataset.filtro;
-        renderizarFeedbacks();
+    // Site shortcuts fill mock search input
+    const mockSearchInput = document.getElementById("mockSearchInput");
+    document.querySelectorAll(".site-chip[data-url]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        mockSearchInput.value = chip.dataset.url;
+        mockSearchInput.focus();
       });
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderizarFeedbacks();
+    document.getElementById("mockAnalyzeBtn").addEventListener("click", () => {
+      openTab("downloads");
+    });
+
+    // Format selector
+    const selectedFormatLabel = document.getElementById("selectedFormatLabel");
+    document.querySelectorAll("#formatPicker .fmt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#formatPicker .fmt-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        selectedFormatLabel.textContent = btn.dataset.fmt;
+      });
+    });
+
+    // Interactive Mini-Player
+    const mpTitle = document.getElementById("mpTitle");
+    const mpArtist = document.getElementById("mpArtist");
+    const mpPlayBtn = document.getElementById("mpPlayBtn");
+    const mpPlayIcon = document.getElementById("mpPlayIcon");
+    const mpFill = document.getElementById("mpFill");
+    const mpTime = document.getElementById("mpTime");
+
+    let isPlaying = false;
+    let progress = 38;
+    let timer = null;
+
+    function updatePlayerUi() {
+      mpPlayIcon.innerHTML = isPlaying
+        ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+      mpFill.style.width = progress + "%";
+      const totalSec = 225;
+      const curSec = Math.round((progress / 100) * totalSec);
+      const mm = String(Math.floor(curSec / 60)).padStart(2, "0");
+      const ss = String(curSec % 60).padStart(2, "0");
+      mpTime.textContent = `${mm}:${ss} / 03:45`;
+    }
+
+    function togglePlayback(forcePlay) {
+      isPlaying = typeof forcePlay === "boolean" ? forcePlay : !isPlaying;
+      clearInterval(timer);
+      if (isPlaying) {
+        timer = setInterval(() => {
+          progress = progress >= 100 ? 0 : progress + 1.2;
+          updatePlayerUi();
+        }, 400);
+      }
+      updatePlayerUi();
+    }
+
+    mpPlayBtn.addEventListener("click", () => togglePlayback());
+    document.querySelectorAll("[data-play]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mpTitle.textContent = btn.dataset.play;
+        mpArtist.textContent = btn.dataset.artist;
+        progress = 12;
+        togglePlayback(true);
+      });
     });
   </script>
 </body>
