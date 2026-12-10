@@ -144,4 +144,26 @@ describe('YSP Desktop shared utilities & engine parsers', () => {
 
     expect(selectDesktopRelease(releases, '1.1.0', false)).toBeNull();
   });
+
+  it('detects pip-managed yt-dlp update messages and TikTok impersonate retries', () => {
+    expect(
+      MediaDownloadEngine.isPipManagedOutput(
+        'You installed yt-dlp with pip or using the wheel from PyPi; Use that to update.'
+      )
+    ).toBe(true);
+    expect(MediaDownloadEngine.isPipManagedOutput('yt-dlp is up to date')).toBe(false);
+
+    expect(
+      MediaDownloadEngine.shouldRetryWithImpersonate(
+        'https://www.tiktok.com/@user/video/123',
+        'ERROR: [TikTok] 123: Unexpected response from webpage request'
+      )
+    ).toBe(true);
+    expect(
+      MediaDownloadEngine.shouldRetryWithImpersonate(
+        'https://www.youtube.com/watch?v=abc',
+        'Video unavailable'
+      )
+    ).toBe(false);
+  });
 });

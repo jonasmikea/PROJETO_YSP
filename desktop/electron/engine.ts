@@ -153,11 +153,45 @@ export class MediaDownloadEngine {
     };
   }
 
+  static isPipManagedOutput(output: string): boolean {
+    return /installed\s+yt-dlp\s+with\s+pip|wheel\s+from\s+pypi|use\s+that\s+to\s+update/i.test(output);
+  }
+
+  static shouldRetryWithImpersonate(url: string, errorText: string): boolean {
+    const isStrictSite = /(?:tiktok\.com|instagram\.com|x\.com|twitter\.com)/i.test(url);
+    const isWebpageOrAntiBot =
+      /unexpected\s+response\s+from\s+webpage|impersonat|http\s+error\s+403|unable\s+to\s+extract\s+webpage/i.test(
+        errorText
+      );
+    return isStrictSite && isWebpageOrAntiBot;
+  }
+
   async updateEngine(settings: AppSettings): Promise<{ ok: boolean; message: string }> {
     try {
       const { binary, engine } = await this.resolveEngineBinary(settings);
       const res = await this.runCommand(binary, ['-U'], 120_000);
       const output = (res.stdout + '\n' + res.stderr).trim();
+
+      if (engine === 'yt-dlp' && MediaDownloadEngine.isPipManagedOutput(output)) {
+        const pythonCandidates = process.platform === 'win32' ? ['python', 'py', 'python3'] : ['python3', 'python'];
+        for (const py of pythonCandidates) {
+          const pyPath = await this.which(py);
+          if (!pyPath) continue;
+          const pipRes = await this.runCommand(
+            pyPath,
+            ['-m', 'pip', 'install', '-U', 'yt-dlp[default,curl-cffi]'],
+            180_000
+          );
+          if (pipRes.code === 0) {
+            const ver = await this.probeBinary(binary);
+            return {
+              ok: true,
+              message: `yt-dlp atualizado via pip com suporte curl_cffi (${ver.version}).`
+            };
+          }
+        }
+      }
+
       if (res.code === 0) {
         const lastLine = output.split(/\r?\n/).filter(Boolean).slice(-1)[0] || `${engine} atualizado.`;
         return { ok: true, message: lastLine };
@@ -182,14 +216,32 @@ export class MediaDownloadEngine {
   }
 
   async extractMediaInfo(url: string, settings: AppSettings): Promise<ExtractedMediaInfo> {
-    const { binary } = await this.resolveEngineBinary(settings);
-    const res = await this.runCommand(
-      binary,
-      ['--no-playlist', '--dump-single-json', '--no-warnings', '--skip-download', url],
-      60_000
-    );
+    const { binary, engine } = await this.resolveEngineBinary(settings);
+    const baseArgs = ['--no-playlist', '--dump-single-json', '--no-warnings', '--skip-download'];
+    let res = await this.runCommand(binary, [...baseArgs, url], 60_000);
+
+    if ((res.code !== 0 || !res.stdout.trim()) && engine === 'yt-dlp') {
+      const firstErr = res.stderr || res.stdout;
+      if (MediaDownloadEngine.shouldRetryWithImpersonate(url, firstErr)) {
+        const retryRes = await this.runCommand(
+          binary,
+          [...baseArgs, '--impersonate', 'chrome', url],
+          60_000
+        );
+        if (retryRes.code === 0 && retryRes.stdout.trim()) {
+          res = retryRes;
+        }
+      }
+    }
+
     if (res.code !== 0 || !res.stdout.trim()) {
-      throw new Error(extractCleanError(res.stderr || res.stdout));
+      const rawErr = extractCleanError(res.stderr || res.stdout);
+      if (MediaDownloadEngine.shouldRetryWithImpersonate(url, rawErr)) {
+        throw new Error(
+          `${rawErr} — Dica: abra Configurações e clique em "Atualizar (-U)" para atualizar o yt-dlp e o suporte curl_cffi.`
+        );
+      }
+      throw new Error(rawErr);
     }
 
     const jsonLine = res.stdout
