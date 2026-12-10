@@ -1,0 +1,571 @@
+import { spawn, execFile, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import type {
+  AppSettings,
+  EngineDiagnostics,
+  EngineKind,
+  ExtractedMediaInfo,
+  ExtractedPlaylistInfo,
+  FormatOption,
+  PlaylistEntryItem,
+  SearchResultItem
+} from '../shared/types';
+import {
+  FormatMapper,
+  UrlDetector,
+  extractCleanError,
+  type RawFormatInfo
+} from '../shared/utils';
+
+interface ExecResult {
+  stdout: string;
+  stderr: string;
+  code: number;
+}
+
+const PROGRESS_REGEX = /\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?ETA\s+([0-9:]+|Unknown))?/i;
+
+export class MediaDownloadEngine {
+  private readonly activeProcesses = new Map<string, ChildProcessWithoutNullStreams>();
+
+  private runCommand(binary: string, args: string[], timeoutMs = 90_000): Promise<ExecResult> {
+    return new Promise((resolve, reject) => {
+      const child = spawn(binary, args, {
+        windowsHide: true,
+        env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
+      });
+
+      let stdout = '';
+      let stderr = '';
+      let timedOut = false;
+
+      const timer = setTimeout(() => {
+        timedOut = true;
+        this.killProcessTree(child);
+      }, timeoutMs);
+
+      child.stdout.on('data', (chunk) => {
+        stdout += chunk.toString('utf-8');
+      });
+      child.stderr.on('data', (chunk) => {
+        stderr += chunk.toString('utf-8');
+      });
+      child.on('error', (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+      child.on('close', (code) => {
+        clearTimeout(timer);
+        if (timedOut) {
+          reject(new Error('Tempo limite excedido ao executar o motor de download.'));
+        } else {
+          resolve({ stdout, stderr, code: code ?? 1 });
+        }
+      });
+    });
+  }
+
+  private async probeBinary(command: string): Promise<{ available: boolean; version: string; path: string }> {
+    const resolved = await this.which(command);
+    if (!resolved) return { available: false, version: 'Não instalado', path: '' };
+    try {
+      const res = await this.runCommand(resolved, ['--version'], 10_000);
+      const ver = res.stdout.trim().split(/\r?\n/)[0] || res.stderr.trim().split(/\r?\n/)[0] || 'Disponível';
+      return { available: res.code === 0, version: ver, path: resolved };
+    } catch {
+      return { available: false, version: 'Indisponível', path: resolved };
+    }
+  }
+
+  private which(bin: string): Promise<string | null> {
+    if (!bin) return Promise.resolve(null);
+    if (fs.existsSync(bin)) return Promise.resolve(bin);
+    return new Promise((resolve) => {
+      const cmd = process.platform === 'win32' ? 'where.exe' : 'which';
+      execFile(cmd, [bin], { windowsHide: true }, (err, stdout) => {
+        if (err || !stdout.trim()) return resolve(null);
+        const first = stdout.trim().split(/\r?\n/)[0]?.trim();
+        resolve(first || null);
+      });
+    });
+  }
+
+  async resolveEngineBinary(settings: AppSettings): Promise<{ binary: string; engine: EngineKind }> {
+    if (settings.customEnginePath.trim() && fs.existsSync(settings.customEnginePath.trim())) {
+      const lower = path.basename(settings.customEnginePath.trim()).toLowerCase();
+      const inferred: EngineKind = lower.includes('youtube-dl') && !lower.includes('yt-dlp') ? 'youtube-dl' : settings.engine;
+      return { binary: settings.customEnginePath.trim(), engine: inferred };
+    }
+
+    const preferred = await this.which(settings.engine);
+    if (preferred) return { binary: preferred, engine: settings.engine };
+
+    // Fallback to the alternate engine if installed
+    const fallbackKind: EngineKind = settings.engine === 'yt-dlp' ? 'youtube-dl' : 'yt-dlp';
+    const fallback = await this.which(fallbackKind);
+    if (fallback) return { binary: fallback, engine: fallbackKind };
+
+    throw new Error(
+      `Motor ${settings.engine} não encontrado no PATH. Instale yt-dlp ou youtube-dl ou informe o caminho do executável nas Configurações.`
+    );
+  }
+
+  async getDiagnostics(settings: AppSettings): Promise<EngineDiagnostics> {
+    const [ytDlp, youtubeDl, ffmpeg] = await Promise.all([
+      this.probeBinary('yt-dlp'),
+      this.probeBinary('youtube-dl'),
+      this.probeBinary(settings.ffmpegPath.trim() || 'ffmpeg')
+    ]);
+
+    let resolvedBinary = '';
+    let version = 'Não encontrado';
+    let activeEngine = settings.engine;
+
+    if (settings.customEnginePath.trim() && fs.existsSync(settings.customEnginePath.trim())) {
+      const custom = await this.probeBinary(settings.customEnginePath.trim());
+      resolvedBinary = custom.path;
+      version = custom.version;
+    } else if (settings.engine === 'yt-dlp' && ytDlp.available) {
+      resolvedBinary = ytDlp.path;
+      version = ytDlp.version;
+    } else if (settings.engine === 'youtube-dl' && youtubeDl.available) {
+      resolvedBinary = youtubeDl.path;
+      version = youtubeDl.version;
+    } else if (ytDlp.available) {
+      activeEngine = 'yt-dlp';
+      resolvedBinary = ytDlp.path;
+      version = ytDlp.version;
+    } else if (youtubeDl.available) {
+      activeEngine = 'youtube-dl';
+      resolvedBinary = youtubeDl.path;
+      version = youtubeDl.version;
+    }
+
+    return {
+      activeEngine,
+      resolvedBinary,
+      version,
+      ytDlpAvailable: ytDlp.available,
+      youtubeDlAvailable: youtubeDl.available,
+      ffmpegAvailable: ffmpeg.available,
+      ffmpegPath: ffmpeg.path
+    };
+  }
+
+  async updateEngine(settings: AppSettings): Promise<{ ok: boolean; message: string }> {
+    try {
+      const { binary, engine } = await this.resolveEngineBinary(settings);
+      const res = await this.runCommand(binary, ['-U'], 120_000);
+      const output = (res.stdout + '\n' + res.stderr).trim();
+      if (res.code === 0) {
+        const lastLine = output.split(/\r?\n/).filter(Boolean).slice(-1)[0] || `${engine} atualizado.`;
+        return { ok: true, message: lastLine };
+      }
+      return { ok: false, message: extractCleanError(output) };
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : 'Falha ao atualizar motor.' };
+    }
+  }
+
+  async searchYouTube(query: string, settings: AppSettings, limit = 15): Promise<SearchResultItem[]> {
+    const { binary } = await this.resolveEngineBinary(settings);
+    const res = await this.runCommand(
+      binary,
+      ['--flat-playlist', '--dump-json', '--no-warnings', '--skip-download', `ytsearch${limit}:${query}`],
+      60_000
+    );
+    if (res.code !== 0 && !res.stdout.trim()) {
+      throw new Error(extractCleanError(res.stderr));
+    }
+    return this.parseSearchJsonLines(res.stdout);
+  }
+
+  async extractMediaInfo(url: string, settings: AppSettings): Promise<ExtractedMediaInfo> {
+    const { binary } = await this.resolveEngineBinary(settings);
+    const res = await this.runCommand(
+      binary,
+      ['--no-playlist', '--dump-single-json', '--no-warnings', '--skip-download', url],
+      60_000
+    );
+    if (res.code !== 0 || !res.stdout.trim()) {
+      throw new Error(extractCleanError(res.stderr || res.stdout));
+    }
+
+    const jsonLine = res.stdout
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .find((l) => l.startsWith('{') && l.endsWith('}'));
+    if (!jsonLine) throw new Error('Resposta JSON inválida do extrator.');
+
+    const info = JSON.parse(jsonLine) as Record<string, any>;
+    const rawFormats: RawFormatInfo[] = Array.isArray(info.formats)
+      ? info.formats.map((f: any) => ({
+          formatId: f.format_id,
+          ext: f.ext,
+          protocol: f.protocol,
+          width: typeof f.width === 'number' ? f.width : undefined,
+          height: typeof f.height === 'number' ? f.height : undefined,
+          fps: typeof f.fps === 'number' ? f.fps : undefined,
+          vcodec: f.vcodec,
+          acodec: f.acodec,
+          abr: typeof f.abr === 'number' ? f.abr : undefined,
+          fileSizeBytes:
+            typeof f.filesize === 'number' && f.filesize > 0
+              ? f.filesize
+              : typeof f.filesize_approx === 'number' && f.filesize_approx > 0
+                ? f.filesize_approx
+                : undefined,
+          url: f.url
+        }))
+      : [];
+
+    const durationSec = typeof info.duration === 'number' ? Math.max(0, Math.floor(info.duration)) : 0;
+    const thumbnailUrl = this.pickThumbnail(info);
+    const bestVideo = FormatMapper.pickBestDirectVideoStream(rawFormats, info.url);
+    const bestAudioUrl = FormatMapper.pickBestDirectAudioStreamUrl(rawFormats, info.url);
+
+    return {
+      sourceUrl: url,
+      title: info.title || 'Mídia sem título',
+      uploader: info.uploader || info.channel || info.extractor || 'Web',
+      durationSec,
+      thumbnailUrl,
+      extractor: info.extractor || 'generic',
+      directVideoStreamUrl: bestVideo.url,
+      directVideoHasAudio: bestVideo.hasAudio,
+      directAudioStreamUrl: bestAudioUrl,
+      videoOptions: FormatMapper.buildVideoOptions(rawFormats),
+      audioOptions: FormatMapper.buildAudioOptions(durationSec)
+    };
+  }
+
+  async extractPlaylistInfo(url: string, settings: AppSettings): Promise<ExtractedPlaylistInfo> {
+    const { binary } = await this.resolveEngineBinary(settings);
+    const canonical = UrlDetector.toCanonicalPlaylistUrl(url);
+    const res = await this.runCommand(
+      binary,
+      ['--flat-playlist', '--dump-single-json', '--no-warnings', '--skip-download', '--ignore-errors', canonical],
+      90_000
+    );
+    if (res.code !== 0 && !res.stdout.trim()) {
+      throw new Error(extractCleanError(res.stderr));
+    }
+    const parsed = this.parsePlaylistJson(canonical, res.stdout);
+    if (!parsed) throw new Error('Não foi possível ler os itens desta playlist.');
+    return parsed;
+  }
+
+  buildDownloadArgs(params: {
+    engine: EngineKind;
+    sourceUrl: string;
+    option: FormatOption;
+    outputTemplate: string;
+    embedMetadata: boolean;
+    includeThumbnail: boolean;
+    ffmpegPath?: string;
+  }): string[] {
+    const args: string[] = [
+      '--no-playlist',
+      '--no-warnings',
+      '--no-mtime',
+      '--no-part',
+      '--newline',
+      '--retries',
+      '3',
+      '--fragment-retries',
+      '3',
+      '-f',
+      params.option.formatSelector,
+      '-o',
+      params.outputTemplate
+    ];
+
+    if (params.engine === 'yt-dlp') {
+      args.push('--force-overwrites', '--extractor-retries', '3');
+    }
+
+    if (params.ffmpegPath?.trim()) {
+      args.push('--ffmpeg-location', params.ffmpegPath.trim());
+    }
+
+    if (params.option.mediaType === 'AUDIO') {
+      args.push(
+        '-x',
+        '--audio-format',
+        params.option.audioFormat || 'mp3',
+        '--audio-quality',
+        params.option.audioQuality || '192K'
+      );
+    } else {
+      args.push('--merge-output-format', params.option.container || 'mp4');
+    }
+
+    if (params.embedMetadata) {
+      args.push('--add-metadata');
+    }
+    if (params.includeThumbnail && params.option.container !== 'wav') {
+      args.push('--embed-thumbnail');
+      if (params.engine === 'yt-dlp') {
+        args.push('--convert-thumbnails', 'jpg');
+      }
+    }
+
+    args.push(params.sourceUrl);
+    return args;
+  }
+
+  async executeDownload(params: {
+    downloadId: string;
+    sourceUrl: string;
+    option: FormatOption;
+    outputDir: string;
+    safeBaseName: string;
+    settings: AppSettings;
+    onProgress: (progress: number, etaText: string, statusLine: string) => void;
+  }): Promise<{ filePath: string; fileSizeBytes: number; extension: string }> {
+    const { binary, engine } = await this.resolveEngineBinary(params.settings);
+    const workDir = path.join(params.outputDir, `.ysp_tmp_${params.downloadId.slice(0, 8)}`);
+    fs.mkdirSync(workDir, { recursive: true });
+
+    const runAttempt = (includeThumbnail: boolean): Promise<void> =>
+      new Promise((resolve, reject) => {
+        const outputTemplate = path.join(workDir, `${params.safeBaseName}.%(ext)s`);
+        const args = this.buildDownloadArgs({
+          engine,
+          sourceUrl: params.sourceUrl,
+          option: params.option,
+          outputTemplate,
+          embedMetadata: params.settings.embedMetadataAndThumbnail,
+          includeThumbnail,
+          ffmpegPath: params.settings.ffmpegPath
+        });
+
+        const child = spawn(binary, args, {
+          windowsHide: true,
+          env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
+        });
+        this.activeProcesses.set(params.downloadId, child);
+
+        let stderrBuf = '';
+        let lastEmit = 0;
+
+        const handleLine = (line: string) => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+
+          if (/\[ExtractAudio\]|\[Merger\]|\[EmbedThumbnail\]|ffmpeg/i.test(trimmed)) {
+            params.onProgress(0.96, '', 'Processando mídia (FFmpeg)...');
+            return;
+          }
+
+          const match = trimmed.match(PROGRESS_REGEX);
+          if (match) {
+            const now = Date.now();
+            const pct = Math.min(100, Math.max(0, parseFloat(match[1])));
+            const eta = match[2] && match[2] !== 'Unknown' ? match[2] : '';
+            if (now - lastEmit >= 250 || pct >= 99.5) {
+              lastEmit = now;
+              const statusLine = eta ? `${Math.round(pct)}% · Restam ${eta}` : `${Math.round(pct)}% baixado`;
+              params.onProgress(pct / 100, eta, statusLine);
+            }
+          }
+        };
+
+        let stdoutPending = '';
+        child.stdout.on('data', (chunk) => {
+          stdoutPending += chunk.toString('utf-8');
+          const lines = stdoutPending.split(/\r?\n/);
+          stdoutPending = lines.pop() ?? '';
+          lines.forEach(handleLine);
+        });
+
+        child.stderr.on('data', (chunk) => {
+          const text = chunk.toString('utf-8');
+          stderrBuf += text;
+          text.split(/\r?\n/).forEach(handleLine);
+        });
+
+        child.on('error', (err) => {
+          this.activeProcesses.delete(params.downloadId);
+          reject(err);
+        });
+
+        child.on('close', (code) => {
+          this.activeProcesses.delete(params.downloadId);
+          if (stdoutPending) handleLine(stdoutPending);
+          if (code === 0) resolve();
+          else reject(new Error(extractCleanError(stderrBuf) || `Processo encerrado com código ${code}`));
+        });
+      });
+
+    try {
+      try {
+        await runAttempt(params.settings.embedMetadataAndThumbnail);
+      } catch (firstErr) {
+        const msg = firstErr instanceof Error ? firstErr.message : String(firstErr);
+        const isPostProc = /Postprocessing|thumbnail|mutagen|AtomicParsley/i.test(msg);
+        if (isPostProc && params.settings.embedMetadataAndThumbnail) {
+          params.onProgress(0.9, '', 'Finalizando sem capa embutida...');
+          this.clearDirContents(workDir);
+          await runAttempt(false);
+        } else {
+          throw firstErr;
+        }
+      }
+
+      const files = fs
+        .readdirSync(workDir)
+        .map((name) => path.join(workDir, name))
+        .filter((full) => fs.statSync(full).isFile())
+        .filter((full) => !/\.(part|ytdl|jpg|jpeg|png|webp|info|json)$/i.test(full))
+        .sort((a, b) => fs.statSync(b).size - fs.statSync(a).size);
+
+      const produced = files[0];
+      if (!produced) {
+        throw new Error('Arquivo final não encontrado após o download.');
+      }
+
+      const ext = path.extname(produced).replace('.', '').toLowerCase() || params.option.container;
+      fs.mkdirSync(params.outputDir, { recursive: true });
+      const finalPath = this.uniqueDestinationPath(params.outputDir, `${params.safeBaseName}.${ext}`);
+      fs.renameSync(produced, finalPath);
+      const stat = fs.statSync(finalPath);
+      return { filePath: finalPath, fileSizeBytes: stat.size, extension: ext };
+    } finally {
+      try {
+        fs.rmSync(workDir, { recursive: true, force: true });
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  cancelProcess(downloadId: string): boolean {
+    const child = this.activeProcesses.get(downloadId);
+    if (!child) return false;
+    this.killProcessTree(child);
+    this.activeProcesses.delete(downloadId);
+    return true;
+  }
+
+  private killProcessTree(child: ChildProcessWithoutNullStreams): void {
+    try {
+      if (process.platform === 'win32' && child.pid) {
+        spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
+      } else {
+        child.kill('SIGKILL');
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  private clearDirContents(dir: string): void {
+    try {
+      for (const name of fs.readdirSync(dir)) {
+        fs.rmSync(path.join(dir, name), { recursive: true, force: true });
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  private uniqueDestinationPath(dir: string, filename: string): string {
+    const ext = path.extname(filename);
+    const base = path.basename(filename, ext);
+    let candidate = path.join(dir, filename);
+    let counter = 1;
+    while (fs.existsSync(candidate)) {
+      candidate = path.join(dir, `${base} (${counter})${ext}`);
+      counter++;
+    }
+    return candidate;
+  }
+
+  parseSearchJsonLines(rawOutput: string): SearchResultItem[] {
+    const results: SearchResultItem[] = [];
+    for (const line of rawOutput.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) continue;
+      try {
+        const obj = JSON.parse(trimmed) as Record<string, any>;
+        const id = obj.id;
+        if (!id) continue;
+        results.push({
+          id: String(id),
+          title: obj.title || 'Sem título',
+          uploader: obj.channel || obj.uploader || 'YouTube',
+          durationSec: typeof obj.duration === 'number' ? Math.max(0, Math.floor(obj.duration)) : 0,
+          thumbnailUrl: this.pickThumbnail(obj, String(id)),
+          webpageUrl:
+            obj.webpage_url ||
+            (typeof obj.url === 'string' && obj.url.startsWith('http')
+              ? obj.url
+              : `https://www.youtube.com/watch?v=${id}`),
+          viewCount: typeof obj.view_count === 'number' ? obj.view_count : undefined
+        });
+      } catch {
+        // skip malformed line
+      }
+    }
+    return results;
+  }
+
+  parsePlaylistJson(sourceUrl: string, rawJson: string): ExtractedPlaylistInfo | null {
+    const jsonLine = rawJson
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .reverse()
+      .find((l) => l.startsWith('{') && l.endsWith('}'));
+    if (!jsonLine) return null;
+
+    try {
+      const root = JSON.parse(jsonLine) as Record<string, any>;
+      if (!Array.isArray(root.entries)) return null;
+
+      const playlistTitle = root.title || 'Playlist do YouTube';
+      const playlistUploader = root.uploader || root.channel || 'YouTube';
+      const entries: PlaylistEntryItem[] = [];
+
+      root.entries.forEach((obj: any, idx: number) => {
+        if (!obj || !obj.id || !obj.title) return;
+        if (/^\[(Deleted|Private) video\]$/i.test(String(obj.title))) return;
+        const id = String(obj.id);
+        entries.push({
+          id,
+          index: idx + 1,
+          title: String(obj.title),
+          uploader: obj.channel || obj.uploader || playlistUploader,
+          durationSec: typeof obj.duration === 'number' ? Math.max(0, Math.floor(obj.duration)) : 0,
+          thumbnailUrl: this.pickThumbnail(obj, id),
+          webpageUrl:
+            obj.webpage_url ||
+            (typeof obj.url === 'string' && obj.url.startsWith('http')
+              ? obj.url
+              : `https://www.youtube.com/watch?v=${id}`)
+        });
+      });
+
+      if (entries.length === 0) return null;
+      return {
+        sourceUrl,
+        title: playlistTitle,
+        uploader: playlistUploader,
+        thumbnailUrl: this.pickThumbnail(root) ?? entries[0]?.thumbnailUrl,
+        entries
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private pickThumbnail(obj: Record<string, any>, fallbackVideoId?: string): string | undefined {
+    if (typeof obj.thumbnail === 'string' && obj.thumbnail) return obj.thumbnail;
+    if (Array.isArray(obj.thumbnails) && obj.thumbnails.length > 0) {
+      const last = obj.thumbnails[obj.thumbnails.length - 1];
+      if (typeof last?.url === 'string' && last.url) return last.url;
+    }
+    return fallbackVideoId ? `https://i.ytimg.com/vi/${fallbackVideoId}/hqdefault.jpg` : undefined;
+  }
+}
