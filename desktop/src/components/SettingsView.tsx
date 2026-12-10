@@ -390,13 +390,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <h2 className="text-base font-semibold text-textPrimary">SAC — Sugestões &amp; Relatar Bug</h2>
           <p className="text-xs text-textSecondary mt-0.5">
             Encontrou um erro ou quer sugerir um recurso novo? O formulário já abre preenchido com sua versão (v
-            {updateState?.currentVersion ?? '1.1.2'}).
+            {updateState?.currentVersion ?? '1.1.3'}).
           </p>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={() => {
-              const v = encodeURIComponent(updateState?.currentVersion ?? '1.1.2');
+              const v = encodeURIComponent(updateState?.currentVersion ?? '1.1.3');
               void window.ysp.openExternalUrl(
                 `https://jonasmikea.github.io/Projetos_DEV_JM/sac.html?app=ysp-desktop&platform=Windows&v=${v}&kind=bug`
               );
@@ -408,7 +408,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
           <button
             onClick={() => {
-              const v = encodeURIComponent(updateState?.currentVersion ?? '1.1.2');
+              const v = encodeURIComponent(updateState?.currentVersion ?? '1.1.3');
               void window.ysp.openExternalUrl(
                 `https://jonasmikea.github.io/Projetos_DEV_JM/sac.html?app=ysp-desktop&platform=Windows&v=${v}&kind=sugestao`
               );
