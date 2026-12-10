@@ -70,6 +70,7 @@ export interface YspBridgeApi {
   cancelUpdateDownload: () => Promise<AppUpdateState>;
   installUpdate: () => Promise<{ ok: boolean; message: string }>;
   openUpdateReleasePage: () => Promise<void>;
+  openExternalUrl: (url: string) => Promise<void>;
 
   // Custom Window Controls
   windowMinimize: () => void;
@@ -130,6 +131,7 @@ const api: YspBridgeApi = {
   cancelUpdateDownload: () => ipcRenderer.invoke('ysp:update:cancel'),
   installUpdate: () => ipcRenderer.invoke('ysp:update:install'),
   openUpdateReleasePage: () => ipcRenderer.invoke('ysp:update:openReleasePage'),
+  openExternalUrl: (url) => ipcRenderer.invoke('ysp:openExternalUrl', url),
 
   windowMinimize: () => ipcRenderer.send('ysp:win:minimize'),
   windowToggleMaximize: () => ipcRenderer.send('ysp:win:toggleMaximize'),

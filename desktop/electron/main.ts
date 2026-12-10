@@ -275,6 +275,11 @@ function registerIpcHandlers(): void {
   ipcMain.handle('ysp:update:cancel', () => updater.cancelDownload());
   ipcMain.handle('ysp:update:install', () => updater.installDownloadedUpdate());
   ipcMain.handle('ysp:update:openReleasePage', () => updater.openReleasePage());
+  ipcMain.handle('ysp:openExternalUrl', (_e, rawUrl: string) => {
+    if (typeof rawUrl === 'string' && /^https?:\/\//i.test(rawUrl)) {
+      void shell.openExternal(rawUrl);
+    }
+  });
 
   ipcMain.on('ysp:win:minimize', () => mainWindow?.minimize());
   ipcMain.on('ysp:win:toggleMaximize', () => {

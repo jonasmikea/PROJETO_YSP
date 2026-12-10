@@ -1110,6 +1110,7 @@
         <a href="#demonstracao">Demonstração</a>
         <a href="#recursos">Recursos</a>
         <a href="#downloads">Downloads</a>
+        <a href="https://jonasmikea.github.io/Projetos_DEV_JM/sac.html?app=ysp-desktop" target="_blank" rel="noopener noreferrer">SAC / Suporte</a>
         <a href="https://jonasmikea.github.io/Projetos_DEV_JM/" target="_blank" rel="noopener noreferrer">Projetos DEV-JM</a>
       </nav>
 
@@ -1496,7 +1497,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Baixar YSP — You Save Play</h2>
-          <p>Escolha sua plataforma. Downloads diretos e gratuitos hospedados via GitHub Releases.</p>
+          <p>Escolha sua plataforma. Downloads diretos e gratuitos hospedados via GitHub Releases. <span id="yspDownloadCount" style="font-family:var(--font-mono);color:var(--crimson-text);margin-left:6px;" hidden></span></p>
         </div>
 
         <div class="downloads-grid">
@@ -1533,6 +1534,13 @@
             <div class="dl-note">Após baixar no celular, abra o arquivo e permita <strong>Instalar apps desconhecidos</strong> se o Android solicitar.</div>
           </article>
         </div>
+        <div style="margin-top:22px;padding:18px 22px;border-radius:14px;background:var(--s1);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <div>
+            <strong style="display:block;font-size:0.98rem;">Encontrou um bug ou tem uma recomendação?</strong>
+            <span style="font-size:0.86rem;color:var(--ink-2);">Envie direto para o nosso SAC sem precisar criar conta.</span>
+          </div>
+          <a class="btn btn-secondary" href="https://jonasmikea.github.io/Projetos_DEV_JM/sac.html?app=ysp-desktop" target="_blank" rel="noopener noreferrer">Abrir SAC / Relatar Bug</a>
+        </div>
       </div>
     </section>
   </main>
@@ -1541,6 +1549,7 @@
     <div class="container footer-inner">
       <span>YSP — You Save Play · Parte do ecossistema Projetos DEV-JM</span>
       <div class="footer-links">
+        <a href="https://jonasmikea.github.io/Projetos_DEV_JM/sac.html?app=ysp-desktop" target="_blank" rel="noopener noreferrer">SAC</a>
         <a href="https://jonasmikea.github.io/Projetos_DEV_JM/" target="_blank" rel="noopener noreferrer">Loja Projetos DEV-JM</a>
         <a href="https://github.com/jonasmikea/PROJETO_YSP" target="_blank" rel="noopener noreferrer">GitHub Desktop</a>
         <a href="https://github.com/jonasmikea/PROJETO_YSP_ANDROID" target="_blank" rel="noopener noreferrer">GitHub Android</a>
@@ -1652,6 +1661,35 @@
         togglePlayback(true);
       });
     });
+
+    // Discreet total downloads badge (cached 5 min)
+    (async () => {
+      const el = document.getElementById("yspDownloadCount");
+      if (!el) return;
+      const cacheKey = "ysp_dl_total_v1";
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+        if (cached && Date.now() - cached.at < 300000) {
+          if (cached.total > 0) {
+            el.textContent = `· ${cached.total.toLocaleString("pt-BR")} downloads`;
+            el.hidden = false;
+          }
+          return;
+        }
+        const res = await fetch("https://api.github.com/repos/jonasmikea/Projetos_DEV_JM/releases?per_page=30");
+        if (!res.ok) return;
+        const releases = await res.json();
+        let total = 0;
+        for (const rel of releases) {
+          for (const a of rel.assets || []) total += Number(a.download_count || 0);
+        }
+        sessionStorage.setItem(cacheKey, JSON.stringify({ total, at: Date.now() }));
+        if (total > 0) {
+          el.textContent = `· ${total.toLocaleString("pt-BR")} downloads`;
+          el.hidden = false;
+        }
+      } catch {}
+    })();
   </script>
 </body>
 </html>

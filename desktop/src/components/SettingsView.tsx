@@ -383,6 +383,43 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* SAC / Bug Report & Suggestions */}
+      <section className="p-5 rounded-2xl bg-surface1 border border-borderYsp space-y-3">
+        <div>
+          <h2 className="text-base font-semibold text-textPrimary">SAC — Sugestões &amp; Relatar Bug</h2>
+          <p className="text-xs text-textSecondary mt-0.5">
+            Encontrou um erro ou quer sugerir um recurso novo? O formulário já abre preenchido com sua versão (v
+            {updateState?.currentVersion ?? '1.1.2'}).
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            onClick={() => {
+              const v = encodeURIComponent(updateState?.currentVersion ?? '1.1.2');
+              void window.ysp.openExternalUrl(
+                `https://jonasmikea.github.io/Projetos_DEV_JM/sac.html?app=ysp-desktop&platform=Windows&v=${v}&kind=bug`
+              );
+            }}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson/90 text-white text-xs font-semibold transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            Relatar Bug / Erro
+          </button>
+          <button
+            onClick={() => {
+              const v = encodeURIComponent(updateState?.currentVersion ?? '1.1.2');
+              void window.ysp.openExternalUrl(
+                `https://jonasmikea.github.io/Projetos_DEV_JM/sac.html?app=ysp-desktop&platform=Windows&v=${v}&kind=sugestao`
+              );
+            }}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface2 hover:bg-surface3 text-textPrimary text-xs font-semibold transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            Enviar Sugestão
+          </button>
+        </div>
+      </section>
     </div>
   );
 };
