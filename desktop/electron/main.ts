@@ -109,6 +109,15 @@ function registerLocalMediaProtocol(): void {
   });
 }
 
+function resolveAppIcon(): string | undefined {
+  const candidates = [
+    path.join(__dirname, '..', '..', 'build', 'icon.ico'),
+    path.join(__dirname, '..', '..', 'build', 'icon.png'),
+    path.join(process.resourcesPath, 'build', 'icon.ico')
+  ];
+  return candidates.find((p) => fs.existsSync(p));
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -118,6 +127,7 @@ function createWindow(): void {
     backgroundColor: '#0C0C0F',
     frame: false,
     title: 'YSP — You Save Play',
+    icon: resolveAppIcon(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

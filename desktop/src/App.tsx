@@ -5,7 +5,6 @@ import {
   Home,
   Library,
   Minus,
-  Play,
   Settings,
   Square,
   X
@@ -218,9 +217,19 @@ export const App: React.FC = () => {
       {/* Custom Frameless Titlebar */}
       <header className="h-9 flex items-center justify-between px-3 bg-obsidian border-b border-borderYsp/70 app-drag shrink-0">
         <div className="flex items-center gap-2">
-          <div className="w-5 h-5 rounded-md bg-crimson flex items-center justify-center">
-            <Play className="w-3 h-3 text-white fill-white ml-0.5" />
-          </div>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 108 108"
+            fill="none"
+            className="shrink-0"
+            aria-hidden="true"
+          >
+            <rect width="108" height="108" rx="24" fill="#15151A" stroke="#2D2D3B" strokeWidth="4" />
+            <circle cx="54" cy="54" r="36" fill="#FF3B5C" fillOpacity="0.18" />
+            <path d="M43 33L74 51L43 69Z" fill="#FF3B5C" />
+            <rect x="35" y="75" width="38" height="6" rx="3" fill="#F5F5F7" />
+          </svg>
           <span className="text-xs font-extrabold tracking-wide text-textPrimary">YSP</span>
           <span className="text-[11px] text-textMuted">You Save Play · Desktop</span>
         </div>
