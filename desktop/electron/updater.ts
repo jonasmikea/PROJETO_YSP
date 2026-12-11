@@ -11,6 +11,10 @@ import {
 
 const RELEASES_API_URL =
   'https://api.github.com/repos/jonasmikea/Projetos_DEV_JM/releases?per_page=25';
+const SUPABASE_DOWNLOAD_EVENTS_URL =
+  'https://djwjcqxacljopphowbfk.supabase.co/rest/v1/download_events';
+const SUPABASE_PUBLISHABLE_KEY =
+  'sb_publishable_mSvpSyjMSJF6qYm6iEWM1A_oNTC-exP';
 
 type UpdateListener = (state: AppUpdateState) => void;
 
@@ -144,6 +148,7 @@ export class AppUpdater {
     const partPath = `${targetPath}.part`;
 
     this.downloadAbort = new AbortController();
+    void this.recordDownloadEvent(info);
     this.setState({
       status: 'downloading',
       progress: 0,
@@ -291,6 +296,32 @@ export class AppUpdater {
             ? `Não foi possível iniciar o instalador: ${err.message}`
             : 'Não foi possível iniciar o instalador.'
       };
+    }
+  }
+
+  private async recordDownloadEvent(info: NonNullable<AppUpdateState['info']>): Promise<void> {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5_000);
+      await fetch(SUPABASE_DOWNLOAD_EVENTS_URL, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify({
+          project_slug: 'ysp-desktop',
+          platform: info.isPortable ? 'Windows (Portátil)' : 'Windows (Instalador)',
+          app_version: info.latestVersion,
+          file_name: info.fileName,
+          source: 'auto-updater-pc'
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+    } catch {
+      // Telemetry must never interrupt an update download
     }
   }
 

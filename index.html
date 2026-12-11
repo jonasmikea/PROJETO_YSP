@@ -1103,7 +1103,7 @@
           <path d="M43 34L73 51.5L43 69Z" fill="#FF3B5C" />
           <rect x="36" y="75" width="36" height="5" rx="2" fill="#F5F5F7" />
         </svg>
-        <span class="brand-title">YSP <span class="brand-sub">v1.1.3</span></span>
+        <span class="brand-title">YSP <span class="brand-sub">v1.1.4</span></span>
       </a>
 
       <nav class="site-nav" aria-label="Navegação principal">
@@ -1394,7 +1394,7 @@
             <div class="phone-notch"></div>
             <div class="phone-header">
               <span>YSP · Android</span>
-              <span class="tag-badge tag-crimson">v1.1.1</span>
+              <span class="tag-badge tag-crimson">v1.1.2</span>
             </div>
             <div class="mock-search" style="padding:8px 10px;margin-bottom:0;border-radius:10px;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF3B5C" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1444,7 +1444,7 @@
                 <span>Exportação automática para <code>Movies/YSP</code> e <code>Music/YSP</code> via MediaStore.</span>
               </li>
             </ul>
-            <a class="btn btn-primary" href="#downloads">Baixar APK Android (v1.1.1)</a>
+            <a class="btn btn-primary" href="#downloads">Baixar APK Android (v1.1.2)</a>
           </div>
         </div>
       </div>
@@ -1504,15 +1504,15 @@
           <article class="dl-card">
             <div class="dl-card-head">
               <h3>Windows (PC)</h3>
-              <span class="tag-badge tag-crimson">v1.1.3 · x64</span>
+              <span class="tag-badge tag-crimson">v1.1.4 · x64</span>
             </div>
             <div class="dl-specs">Windows 10 / 11 · Instalador (80,2 MB) ou Portátil (80,0 MB)</div>
             <p>Construído com Electron + React + TypeScript. Inclui motor duplo (yt-dlp / youtube-dl), navegador Chromium embutido, atualização automática integrada e integração com o Windows Explorer.</p>
             <div class="dl-actions">
-              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.1.3/YSP-Setup-1.1.3.exe">
+              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.1.4/YSP-Setup-1.1.4.exe" data-dl-slug="ysp-desktop" data-dl-platform="Windows (Instalador)" data-dl-version="1.1.4" data-dl-file="YSP-Setup-1.1.4.exe">
                 Baixar Instalador (.exe)
               </a>
-              <a class="btn btn-secondary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.1.3/YSP-Portable-1.1.3.exe">
+              <a class="btn btn-secondary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.1.4/YSP-Portable-1.1.4.exe" data-dl-slug="ysp-desktop" data-dl-platform="Windows (Portátil)" data-dl-version="1.1.4" data-dl-file="YSP-Portable-1.1.4.exe">
                 Versão Portátil (.exe)
               </a>
             </div>
@@ -1522,12 +1522,12 @@
           <article class="dl-card">
             <div class="dl-card-head">
               <h3>Android</h3>
-              <span class="tag-badge tag-emerald">v1.1.1 · APK</span>
+              <span class="tag-badge tag-emerald">v1.1.2 · APK</span>
             </div>
             <div class="dl-specs">Android 8.0+ (API 26+) · Universal APK (182 MB)</div>
             <p>App nativo em Kotlin + Jetpack Compose + AndroidX Media3. Inclui yt-dlp, FFmpeg e Aria2c embarcados, Picture-in-Picture automático, player em 2º plano e atualização automática dentro do app.</p>
             <div class="dl-actions">
-              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-android-v1.1.1/YSP-Android-1.1.1.apk">
+              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-android-v1.1.2/YSP-Android-1.1.2.apk" data-dl-slug="ysp-android" data-dl-platform="Android (APK)" data-dl-version="1.1.2" data-dl-file="YSP-Android-1.1.2.apk">
                 Baixar APK Android
               </a>
             </div>
@@ -1659,6 +1659,30 @@
         mpArtist.textContent = btn.dataset.artist;
         progress = 12;
         togglePlayback(true);
+      });
+    });
+
+    // Track download timestamp in Supabase (keepalive, never blocks download)
+    document.querySelectorAll("[data-dl-slug]").forEach((link) => {
+      link.addEventListener("click", () => {
+        try {
+          void fetch("https://djwjcqxacljopphowbfk.supabase.co/rest/v1/download_events", {
+            method: "POST",
+            keepalive: true,
+            headers: {
+              apikey: "sb_publishable_mSvpSyjMSJF6qYm6iEWM1A_oNTC-exP",
+              "Content-Type": "application/json",
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify({
+              project_slug: link.dataset.dlSlug,
+              platform: link.dataset.dlPlatform,
+              app_version: link.dataset.dlVersion,
+              file_name: link.dataset.dlFile,
+              source: "site-ysp",
+            }),
+          });
+        } catch {}
       });
     });
 
