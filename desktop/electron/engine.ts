@@ -17,6 +17,7 @@ import {
   extractCleanError,
   type RawFormatInfo
 } from '../shared/utils';
+import { SpotifyResolver } from './spotifyResolver';
 
 interface ExecResult {
   stdout: string;
@@ -277,7 +278,72 @@ export class MediaDownloadEngine {
     return this.parseSearchJsonLines(res.stdout);
   }
 
+  async resolveSpotifyTrackToYouTubeUrl(
+    title: string,
+    artist: string,
+    durationSec: number,
+    settings: AppSettings
+  ): Promise<string> {
+    const topicQuery = SpotifyResolver.buildTopicSearchQuery(title, artist);
+    const topicCandidates = await this.searchYouTube(topicQuery, settings, 6).catch(() => []);
+    const bestTopic = SpotifyResolver.pickBestYouTubeMatch(topicCandidates, title, artist, durationSec);
+    const bestTopicScore = bestTopic
+      ? SpotifyResolver.scoreYouTubeCandidate({
+          candidateTitle: bestTopic.title,
+          candidateChannel: bestTopic.uploader,
+          candidateDurationSec: bestTopic.durationSec,
+          spotifyTitle: title,
+          spotifyArtist: artist,
+          spotifyDurationSec: durationSec
+        })
+      : Number.NEGATIVE_INFINITY;
+
+    if (bestTopic && bestTopicScore >= 40) {
+      return bestTopic.webpageUrl;
+    }
+
+    const audioQuery = SpotifyResolver.buildAudioSearchQuery(title, artist);
+    const audioCandidates = await this.searchYouTube(audioQuery, settings, 6).catch(() => []);
+    const seen = new Set<string>();
+    const combined: SearchResultItem[] = [];
+    for (const c of [...topicCandidates, ...audioCandidates]) {
+      if (!seen.has(c.id)) {
+        seen.add(c.id);
+        combined.push(c);
+      }
+    }
+
+    const bestOverall = SpotifyResolver.pickBestYouTubeMatch(combined, title, artist, durationSec);
+    if (!bestOverall) {
+      throw new Error(SpotifyResolver.unavailableTrackMessage(title, artist));
+    }
+    return bestOverall.webpageUrl;
+  }
+
   async extractMediaInfo(url: string, settings: AppSettings): Promise<ExtractedMediaInfo> {
+    if (SpotifyResolver.isSpotifyUrl(url)) {
+      const track = await SpotifyResolver.fetchTrackMetadata(url);
+      const matchedUrl = await this.resolveSpotifyTrackToYouTubeUrl(
+        track.title,
+        track.artist,
+        track.durationSec,
+        settings
+      );
+      const ytInfo = await this.extractMediaInfoInternal(matchedUrl, settings);
+      return {
+        ...ytInfo,
+        sourceUrl: matchedUrl,
+        title: track.title,
+        uploader: track.artist,
+        durationSec: track.durationSec > 0 ? track.durationSec : ytInfo.durationSec,
+        thumbnailUrl: track.coverUrl || ytInfo.thumbnailUrl,
+        extractor: 'Spotify → YouTube Music'
+      };
+    }
+    return this.extractMediaInfoInternal(url, settings);
+  }
+
+  private async extractMediaInfoInternal(url: string, settings: AppSettings): Promise<ExtractedMediaInfo> {
     const { binary, engine } = await this.resolveEngineBinary(settings);
     const baseArgs = ['--no-playlist', '--dump-single-json', '--no-warnings', '--skip-download'];
     let res = await this.runCommand(binary, [...baseArgs, url], 60_000);
@@ -355,6 +421,10 @@ export class MediaDownloadEngine {
   }
 
   async extractPlaylistInfo(url: string, settings: AppSettings): Promise<ExtractedPlaylistInfo> {
+    if (SpotifyResolver.isSpotifyUrl(url)) {
+      const collection = await SpotifyResolver.fetchCollectionMetadata(url);
+      return SpotifyResolver.toExtractedPlaylistInfo(collection);
+    }
     const { binary } = await this.resolveEngineBinary(settings);
     const canonical = UrlDetector.toCanonicalPlaylistUrl(url);
     const res = await this.runCommand(
@@ -432,6 +502,9 @@ export class MediaDownloadEngine {
   async executeDownload(params: {
     downloadId: string;
     sourceUrl: string;
+    titleHint?: string;
+    artistHint?: string;
+    durationSecHint?: number;
     option: FormatOption;
     outputDir: string;
     safeBaseName: string;
@@ -443,12 +516,33 @@ export class MediaDownloadEngine {
     const workDir = path.join(params.outputDir, `.ysp_tmp_${params.downloadId.slice(0, 8)}`);
     fs.mkdirSync(workDir, { recursive: true });
 
+    let effectiveSourceUrl = params.sourceUrl;
+    if (SpotifyResolver.isSpotifyUrl(effectiveSourceUrl)) {
+      params.onProgress(0.02, '', 'Buscando áudio oficial (Spotify → YT Music)...');
+      if (params.titleHint?.trim() && params.artistHint?.trim()) {
+        effectiveSourceUrl = await this.resolveSpotifyTrackToYouTubeUrl(
+          params.titleHint.trim(),
+          params.artistHint.trim(),
+          params.durationSecHint ?? 0,
+          params.settings
+        );
+      } else {
+        const trackMeta = await SpotifyResolver.fetchTrackMetadata(effectiveSourceUrl);
+        effectiveSourceUrl = await this.resolveSpotifyTrackToYouTubeUrl(
+          trackMeta.title,
+          trackMeta.artist,
+          trackMeta.durationSec,
+          params.settings
+        );
+      }
+    }
+
     const runAttempt = (includeThumbnail: boolean): Promise<void> =>
       new Promise((resolve, reject) => {
         const outputTemplate = path.join(workDir, `${params.safeBaseName}.%(ext)s`);
         const args = this.buildDownloadArgs({
           engine,
-          sourceUrl: params.sourceUrl,
+          sourceUrl: effectiveSourceUrl,
           option: params.option,
           outputTemplate,
           embedMetadata: params.settings.embedMetadataAndThumbnail,

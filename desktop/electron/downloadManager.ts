@@ -220,6 +220,9 @@ export class DownloadManager {
       const saved = await this.engine.executeDownload({
         downloadId,
         sourceUrl: task.sourceUrl,
+        titleHint: task.title,
+        artistHint: task.uploader,
+        durationSecHint: task.durationSec,
         option,
         outputDir,
         safeBaseName,

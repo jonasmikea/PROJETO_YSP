@@ -86,10 +86,15 @@ export const App: React.FC = () => {
       const info = await window.ysp.extractMediaInfo(url);
       setModalState({ kind: 'ready', info });
     } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Falha ao extrair mídia.';
+      if (/spotify.*playlist ou álbum/i.test(msg)) {
+        void inspectPlaylist(url);
+        return;
+      }
       setModalState({
         kind: 'error',
         url,
-        message: err instanceof Error ? err.message : 'Falha ao extrair mídia.',
+        message: msg,
         isPlaylist: false
       });
     }

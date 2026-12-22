@@ -41,7 +41,9 @@ const SUPPORTED_MEDIA_PATTERNS = [
   /reddit\.com\/r\/.+\/comments\//i,
   /twitch\.tv\/(videos\/|.+\/clip\/)/i,
   /kwai\.com\//i,
-  /pinterest\.com\/pin\//i
+  /pinterest\.com\/pin\//i,
+  /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist)\/[A-Za-z0-9]+/i,
+  /(?:spotify\.link|spoti\.fi)\/[^\s]+/i
 ];
 
 export const UrlDetector = {
@@ -78,6 +80,14 @@ export const UrlDetector = {
 
   classifyUrl(url?: string | null): LinkKind {
     if (!url) return 'SINGLE_MEDIA';
+    const spotifyMatch = url.match(
+      /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist)\/[A-Za-z0-9]+/i
+    );
+    if (spotifyMatch) {
+      const kind = spotifyMatch[1].toLowerCase();
+      return kind === 'album' || kind === 'playlist' ? 'PURE_PLAYLIST' : 'SINGLE_MEDIA';
+    }
+
     const listId = this.extractPlaylistId(url);
     if (!listId) return 'SINGLE_MEDIA';
 

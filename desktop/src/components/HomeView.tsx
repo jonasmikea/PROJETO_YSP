@@ -21,6 +21,7 @@ interface HomeViewProps {
 const SITE_SHORTCUTS = [
   { name: 'YouTube', url: 'https://www.youtube.com', dot: '#FF0033' },
   { name: 'YT Music', url: 'https://music.youtube.com', dot: '#FF3B5C' },
+  { name: 'Spotify', url: 'https://open.spotify.com', dot: '#1DB954' },
   { name: 'Instagram', url: 'https://www.instagram.com', dot: '#E1306C' },
   { name: 'TikTok', url: 'https://www.tiktok.com', dot: '#25F4EE' },
   { name: 'SoundCloud', url: 'https://soundcloud.com', dot: '#FF6600' },

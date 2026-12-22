@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FormatMapper, FormatUtils, UrlDetector, extractCleanError } from '../shared/utils';
 import { compareSemver, normalizeSemver, selectDesktopRelease } from '../shared/updaterUtils';
 import { MediaDownloadEngine } from '../electron/engine';
+import { SpotifyResolver } from '../electron/spotifyResolver';
 
 describe('YSP Desktop shared utilities & engine parsers', () => {
   it('classifies YouTube single videos, pure playlists, hybrid links, and dynamic mixes', () => {
@@ -173,5 +174,64 @@ describe('YSP Desktop shared utilities & engine parsers', () => {
     const ffmpeg = engine.resolveBundledBinary('ffmpeg.exe');
     expect(ytdlp).toBeTruthy();
     expect(ffmpeg).toBeTruthy();
+  });
+
+  it('classifies Spotify links and prefers official YouTube Topic studio masters', () => {
+    expect(UrlDetector.classifyUrl('https://open.spotify.com/intl-pt/track/4cOdK2wGLETKBW3PvgPWqT?si=123')).toBe('SINGLE_MEDIA');
+    expect(UrlDetector.classifyUrl('https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M')).toBe('PURE_PLAYLIST');
+    expect(UrlDetector.classifyUrl('https://open.spotify.com/intl-pt/album/4aawyAB9vmqN3uQ7FjRGTy')).toBe('PURE_PLAYLIST');
+    expect(UrlDetector.isLikelyDownloadablePage('https://spotify.link/demo123')).toBe(true);
+
+    const parsed = SpotifyResolver.parseSpotifyUrl('https://open.spotify.com/intl-pt/track/4cOdK2wGLETKBW3PvgPWqT');
+    expect(parsed).toEqual({ type: 'track', id: '4cOdK2wGLETKBW3PvgPWqT' });
+
+    const winner = SpotifyResolver.pickBestYouTubeMatch(
+      [
+        {
+          id: 'slowed',
+          title: 'Never Gonna Give You Up (Slowed + Reverb)',
+          uploader: 'Edits',
+          durationSec: 255,
+          webpageUrl: 'https://www.youtube.com/watch?v=slowed'
+        },
+        {
+          id: 'live',
+          title: 'Rick Astley - Never Gonna Give You Up (Live)',
+          uploader: 'Rick Astley',
+          durationSec: 238,
+          webpageUrl: 'https://www.youtube.com/watch?v=live'
+        },
+        {
+          id: 'topic',
+          title: 'Never Gonna Give You Up',
+          uploader: 'Rick Astley - Topic',
+          durationSec: 213,
+          webpageUrl: 'https://www.youtube.com/watch?v=topic'
+        }
+      ],
+      'Never Gonna Give You Up',
+      'Rick Astley',
+      213
+    );
+    expect(winner?.id).toBe('topic');
+
+    const absentMatch = SpotifyResolver.pickBestYouTubeMatch(
+      [
+        {
+          id: 'wrong',
+          title: 'Outra Musica Diferente',
+          uploader: 'Artista Indie - Topic',
+          durationSec: 200,
+          webpageUrl: 'https://www.youtube.com/watch?v=wrong'
+        }
+      ],
+      'Faixa Exclusiva Sem Video',
+      'Artista Indie',
+      200
+    );
+    expect(absentMatch).toBeNull();
+    expect(SpotifyResolver.unavailableTrackMessage('Faixa Exclusiva', 'Artista Indie')).toContain(
+      'outra plataforma'
+    );
   });
 });
