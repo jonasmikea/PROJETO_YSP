@@ -166,4 +166,12 @@ describe('YSP Desktop shared utilities & engine parsers', () => {
       )
     ).toBe(false);
   });
+
+  it('resolves bundled yt-dlp.exe and ffmpeg.exe even without PATH', () => {
+    const engine = new MediaDownloadEngine();
+    const ytdlp = engine.resolveBundledBinary('yt-dlp.exe');
+    const ffmpeg = engine.resolveBundledBinary('ffmpeg.exe');
+    expect(ytdlp).toBeTruthy();
+    expect(ffmpeg).toBeTruthy();
+  });
 });

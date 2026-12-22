@@ -28,6 +28,41 @@ const PROGRESS_REGEX = /\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?ETA\s+([0-9:]+|Unkn
 
 export class MediaDownloadEngine {
   private readonly activeProcesses = new Map<string, ChildProcessWithoutNullStreams>();
+  private readonly userDataDir?: string;
+
+  constructor(userDataDir?: string) {
+    this.userDataDir = userDataDir;
+  }
+
+  getManagedBinDir(): string | null {
+    if (!this.userDataDir) return null;
+    return path.join(this.userDataDir, 'bin');
+  }
+
+  resolveBundledBinary(fileName: string): string | null {
+    const candidates: string[] = [];
+    const managedDir = this.getManagedBinDir();
+    if (managedDir) candidates.push(path.join(managedDir, fileName));
+    if (process.resourcesPath) candidates.push(path.join(process.resourcesPath, 'bin', fileName));
+    candidates.push(path.join(__dirname, '..', '..', 'bin', fileName));
+    candidates.push(path.join(process.cwd(), 'bin', fileName));
+
+    for (const candidate of candidates) {
+      if (candidate && fs.existsSync(candidate)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  async resolveFfmpegPath(settings: AppSettings): Promise<string | null> {
+    if (settings.ffmpegPath.trim() && fs.existsSync(settings.ffmpegPath.trim())) {
+      return settings.ffmpegPath.trim();
+    }
+    const bundled = this.resolveBundledBinary(process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
+    if (bundled) return bundled;
+    return this.which('ffmpeg');
+  }
 
   private runCommand(binary: string, args: string[], timeoutMs = 90_000): Promise<ExecResult> {
     return new Promise((resolve, reject) => {
@@ -69,8 +104,9 @@ export class MediaDownloadEngine {
   private async probeBinary(command: string): Promise<{ available: boolean; version: string; path: string }> {
     const resolved = await this.which(command);
     if (!resolved) return { available: false, version: 'Não instalado', path: '' };
+    const isFfmpeg = /ffmpeg/i.test(path.basename(resolved));
     try {
-      const res = await this.runCommand(resolved, ['--version'], 10_000);
+      const res = await this.runCommand(resolved, [isFfmpeg ? '-version' : '--version'], 10_000);
       const ver = res.stdout.trim().split(/\r?\n/)[0] || res.stderr.trim().split(/\r?\n/)[0] || 'Disponível';
       return { available: res.code === 0, version: ver, path: resolved };
     } catch {
@@ -81,6 +117,15 @@ export class MediaDownloadEngine {
   private which(bin: string): Promise<string | null> {
     if (!bin) return Promise.resolve(null);
     if (fs.existsSync(bin)) return Promise.resolve(bin);
+    const lower = bin.toLowerCase();
+    if (lower === 'yt-dlp' || lower === 'yt-dlp.exe') {
+      const bundled = this.resolveBundledBinary(process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
+      if (bundled) return Promise.resolve(bundled);
+    }
+    if (lower === 'ffmpeg' || lower === 'ffmpeg.exe') {
+      const bundled = this.resolveBundledBinary(process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
+      if (bundled) return Promise.resolve(bundled);
+    }
     return new Promise((resolve) => {
       const cmd = process.platform === 'win32' ? 'where.exe' : 'which';
       execFile(cmd, [bin], { windowsHide: true }, (err, stdout) => {
@@ -168,7 +213,24 @@ export class MediaDownloadEngine {
 
   async updateEngine(settings: AppSettings): Promise<{ ok: boolean; message: string }> {
     try {
-      const { binary, engine } = await this.resolveEngineBinary(settings);
+      const resolved = await this.resolveEngineBinary(settings);
+      let binary = resolved.binary;
+      const engine = resolved.engine;
+
+      // If bundled inside read-only resourcesPath, copy to writable userData/bin before self-updating
+      const managedDir = this.getManagedBinDir();
+      if (
+        engine === 'yt-dlp' &&
+        managedDir &&
+        process.resourcesPath &&
+        path.resolve(binary).toLowerCase().startsWith(path.resolve(process.resourcesPath).toLowerCase())
+      ) {
+        fs.mkdirSync(managedDir, { recursive: true });
+        const writableCopy = path.join(managedDir, path.basename(binary));
+        fs.copyFileSync(binary, writableCopy);
+        binary = writableCopy;
+      }
+
       const res = await this.runCommand(binary, ['-U'], 120_000);
       const output = (res.stdout + '\n' + res.stderr).trim();
 
@@ -377,6 +439,7 @@ export class MediaDownloadEngine {
     onProgress: (progress: number, etaText: string, statusLine: string) => void;
   }): Promise<{ filePath: string; fileSizeBytes: number; extension: string }> {
     const { binary, engine } = await this.resolveEngineBinary(params.settings);
+    const resolvedFfmpeg = await this.resolveFfmpegPath(params.settings);
     const workDir = path.join(params.outputDir, `.ysp_tmp_${params.downloadId.slice(0, 8)}`);
     fs.mkdirSync(workDir, { recursive: true });
 
@@ -390,7 +453,7 @@ export class MediaDownloadEngine {
           outputTemplate,
           embedMetadata: params.settings.embedMetadataAndThumbnail,
           includeThumbnail,
-          ffmpegPath: params.settings.ffmpegPath
+          ffmpegPath: resolvedFfmpeg || params.settings.ffmpegPath
         });
 
         const child = spawn(binary, args, {

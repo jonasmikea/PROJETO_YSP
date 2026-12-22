@@ -293,7 +293,7 @@ function registerIpcHandlers(): void {
 app.whenReady().then(() => {
   registerLocalMediaProtocol();
   store = new YspStore(app.getPath('userData'));
-  engine = new MediaDownloadEngine();
+  engine = new MediaDownloadEngine(app.getPath('userData'));
   downloadManager = new DownloadManager(store, engine);
   updater = new AppUpdater();
   registerIpcHandlers();
