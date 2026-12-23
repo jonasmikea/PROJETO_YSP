@@ -4,6 +4,15 @@ export interface GitHubReleaseAsset {
   name: string;
   size: number;
   browser_download_url: string;
+  digest?: string | null;
+}
+
+export function verifySha256Hex(actualHex: string, expectedDigest?: string | null): boolean {
+  if (!expectedDigest) return true;
+  const trimmed = expectedDigest.trim().toLowerCase();
+  const expectedHex = trimmed.startsWith('sha256:') ? trimmed.slice(7) : trimmed;
+  if (!/^[a-f0-9]{64}$/.test(expectedHex)) return false;
+  return actualHex.trim().toLowerCase() === expectedHex;
 }
 
 export interface GitHubReleaseRecord {
@@ -104,6 +113,7 @@ export function selectDesktopRelease(
     downloadUrl: best.asset.browser_download_url,
     fileName: best.asset.name,
     fileSizeBytes: best.asset.size || 0,
+    sha256Digest: typeof best.asset.digest === 'string' && best.asset.digest.trim() ? best.asset.digest.trim() : undefined,
     isPortable,
     publishedAt: best.release.published_at || '',
     releasePageUrl:

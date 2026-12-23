@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FormatMapper, FormatUtils, UrlDetector, extractCleanError } from '../shared/utils';
-import { compareSemver, normalizeSemver, selectDesktopRelease } from '../shared/updaterUtils';
+import { compareSemver, normalizeSemver, selectDesktopRelease, verifySha256Hex } from '../shared/updaterUtils';
 import { MediaDownloadEngine } from '../electron/engine';
 import { SpotifyResolver } from '../electron/spotifyResolver';
 
@@ -233,5 +233,30 @@ describe('YSP Desktop shared utilities & engine parsers', () => {
     expect(SpotifyResolver.unavailableTrackMessage('Faixa Exclusiva', 'Artista Indie')).toContain(
       'outra plataforma'
     );
+  });
+
+  it('prevents yt-dlp argument injection and validates SHA-256 update digests', () => {
+    expect(() => MediaDownloadEngine.assertHttpUrl('--exec calc.exe')).toThrow();
+    expect(() => MediaDownloadEngine.assertHttpUrl('file:///C:/Windows/win.ini')).toThrow();
+    expect(MediaDownloadEngine.assertHttpUrl('https://youtube.com/watch?v=abc')).toBe(
+      'https://youtube.com/watch?v=abc'
+    );
+
+    const engine = new MediaDownloadEngine();
+    const audioOpt = FormatMapper.buildAudioOptions(180)[0];
+    const args = engine.buildDownloadArgs({
+      engine: 'yt-dlp',
+      sourceUrl: 'https://youtube.com/watch?v=abc',
+      option: audioOpt,
+      outputTemplate: 'C:/tmp/song.%(ext)s',
+      embedMetadata: true,
+      includeThumbnail: true
+    });
+    expect(args[args.length - 2]).toBe('--');
+    expect(args[args.length - 1]).toBe('https://youtube.com/watch?v=abc');
+
+    const validHex = 'a'.repeat(64);
+    expect(verifySha256Hex(validHex, `sha256:${validHex}`)).toBe(true);
+    expect(verifySha256Hex('b'.repeat(64), `sha256:${validHex}`)).toBe(false);
   });
 });

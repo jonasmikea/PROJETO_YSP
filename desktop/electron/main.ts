@@ -16,8 +16,7 @@ protocol.registerSchemesAsPrivileged([
       standard: true,
       secure: true,
       supportFetchAPI: true,
-      stream: true,
-      bypassCSP: true
+      stream: true
     }
   }
 ]);
@@ -64,14 +63,31 @@ function registerLocalMediaProtocol(): void {
   protocol.handle('ysp-media', async (request) => {
     try {
       const url = new URL(request.url);
-      const filePath = url.searchParams.get('path');
-      if (!filePath || !fs.existsSync(filePath)) {
+      const rawPath = url.searchParams.get('path');
+      if (!rawPath) {
         return new Response('Media file not found', { status: 404 });
       }
 
-      const stat = fs.statSync(filePath);
+      const resolvedPath = path.resolve(rawPath);
+      if (!fs.existsSync(resolvedPath)) {
+        return new Response('Media file not found', { status: 404 });
+      }
+
+      const stat = fs.statSync(resolvedPath);
+      if (!stat.isFile()) {
+        return new Response('Forbidden media target', { status: 403 });
+      }
+
+      const ext = path.extname(resolvedPath).toLowerCase();
+      const isKnownMedia = store
+        .getSnapshot()
+        .mediaItems.some((m) => path.resolve(m.filePath) === resolvedPath);
+      if (!isKnownMedia && !AUDIO_EXTS.has(ext) && !VIDEO_EXTS.has(ext)) {
+        return new Response('Forbidden media type', { status: 403 });
+      }
+
       const total = stat.size;
-      const mimeType = mimeTypeForPath(filePath);
+      const mimeType = mimeTypeForPath(resolvedPath);
       const rangeHeader = request.headers.get('range');
 
       if (rangeHeader) {
@@ -79,7 +95,7 @@ function registerLocalMediaProtocol(): void {
         const start = match?.[1] ? parseInt(match[1], 10) : 0;
         const end = match?.[2] ? Math.min(parseInt(match[2], 10), total - 1) : total - 1;
         const chunkSize = end - start + 1;
-        const nodeStream = fs.createReadStream(filePath, { start, end });
+        const nodeStream = fs.createReadStream(resolvedPath, { start, end });
         const webStream = Readable.toWeb(nodeStream) as ReadableStream;
 
         return new Response(webStream, {
@@ -93,7 +109,7 @@ function registerLocalMediaProtocol(): void {
         });
       }
 
-      const nodeStream = fs.createReadStream(filePath);
+      const nodeStream = fs.createReadStream(resolvedPath);
       const webStream = Readable.toWeb(nodeStream) as ReadableStream;
       return new Response(webStream, {
         status: 200,
@@ -133,7 +149,7 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
       webviewTag: true,
-      webSecurity: false
+      webSecurity: true
     }
   });
 
@@ -290,9 +306,42 @@ function registerIpcHandlers(): void {
   ipcMain.on('ysp:win:close', () => mainWindow?.close());
 }
 
+app.on('web-contents-created', (_event, contents) => {
+  contents.on('will-attach-webview', (event, webPreferences, params) => {
+    delete webPreferences.preload;
+    webPreferences.nodeIntegration = false;
+    webPreferences.contextIsolation = true;
+    webPreferences.webSecurity = true;
+    if (params.src && !/^https?:\/\//i.test(params.src)) {
+      event.preventDefault();
+    }
+  });
+
+  contents.on('will-navigate', (event, navigationUrl) => {
+    if (contents.getType() === 'webview') {
+      if (!/^https?:\/\//i.test(navigationUrl)) {
+        event.preventDefault();
+      }
+      return;
+    }
+    const isDevLocal = /^http:\/\/localhost(?::\d+)?\//i.test(navigationUrl);
+    const isAppFile = /^file:\/\//i.test(navigationUrl);
+    if (!isDevLocal && !isAppFile) {
+      event.preventDefault();
+    }
+  });
+
+  contents.setWindowOpenHandler(({ url }) => {
+    if (contents.getType() === 'webview' && /^https?:\/\//i.test(url)) {
+      void contents.loadURL(url);
+    }
+    return { action: 'deny' };
+  });
+});
+
 app.whenReady().then(() => {
   registerLocalMediaProtocol();
-  store = new YspStore(app.getPath('userData'));
+  store = new YspStore(app.getPath('userData'), (filePath) => shell.trashItem(filePath));
   engine = new MediaDownloadEngine(app.getPath('userData'));
   downloadManager = new DownloadManager(store, engine);
   updater = new AppUpdater();

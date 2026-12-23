@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Download,
@@ -16,25 +17,48 @@ interface BrowserViewProps {
   onInspectUrl: (url: string) => void;
 }
 
+const DESKTOP_CHROME_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
+
 export const BrowserView: React.FC<BrowserViewProps> = ({ initialUrl, onInspectUrl }) => {
   const webviewRef = useRef<ElectronWebviewElement | null>(null);
-  const [currentUrl, setCurrentUrl] = useState(initialUrl);
-  const [addressInput, setAddressInput] = useState(initialUrl);
+  const initialMountSrcRef = useRef(
+    UrlDetector.normalizeBrowserInput(initialUrl || 'https://www.youtube.com')
+  );
+  const isDomReadyRef = useRef(false);
+  const pendingUrlRef = useRef<string | null>(null);
+
+  const [currentUrl, setCurrentUrl] = useState(initialMountSrcRef.current);
+  const [addressInput, setAddressInput] = useState(initialMountSrcRef.current);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
 
-  useEffect(() => {
+  const loadIntoWebview = (targetUrl: string) => {
     const view = webviewRef.current;
-    if (!view) return;
-    if (initialUrl && initialUrl !== currentUrl) {
-      setCurrentUrl(initialUrl);
-      setAddressInput(initialUrl);
-      try {
-        void view.loadURL(initialUrl);
-      } catch {
-        view.src = initialUrl;
-      }
+    setLoadError(null);
+    setCurrentUrl(targetUrl);
+    setAddressInput(targetUrl);
+    if (!view) {
+      pendingUrlRef.current = targetUrl;
+      return;
+    }
+    if (!isDomReadyRef.current) {
+      pendingUrlRef.current = targetUrl;
+      return;
+    }
+    try {
+      void view.loadURL(targetUrl);
+    } catch {
+      pendingUrlRef.current = targetUrl;
+    }
+  };
+
+  useEffect(() => {
+    const normalized = UrlDetector.normalizeBrowserInput(initialUrl || 'https://www.youtube.com');
+    if (normalized && normalized !== currentUrl) {
+      loadIntoWebview(normalized);
     }
   }, [initialUrl]);
 
@@ -45,7 +69,7 @@ export const BrowserView: React.FC<BrowserViewProps> = ({ initialUrl, onInspectU
     const syncNav = () => {
       try {
         const url = view.getURL();
-        if (url) {
+        if (url && /^https?:\/\//i.test(url)) {
           setCurrentUrl(url);
           setAddressInput(url);
         }
@@ -56,42 +80,70 @@ export const BrowserView: React.FC<BrowserViewProps> = ({ initialUrl, onInspectU
       }
     };
 
-    const onStart = () => setIsLoading(true);
+    const onDomReady = () => {
+      isDomReadyRef.current = true;
+      if (pendingUrlRef.current) {
+        const next = pendingUrlRef.current;
+        pendingUrlRef.current = null;
+        try {
+          void view.loadURL(next);
+        } catch {
+          // ignore
+        }
+      }
+      syncNav();
+    };
+
+    const onStart = () => {
+      setIsLoading(true);
+      setLoadError(null);
+    };
     const onStop = () => {
       setIsLoading(false);
       syncNav();
     };
     const onNavigate = (event: Event) => {
       const navUrl = (event as CustomEvent & { url?: string }).url;
-      if (navUrl) {
+      if (navUrl && /^https?:\/\//i.test(navUrl)) {
         setCurrentUrl(navUrl);
         setAddressInput(navUrl);
+        setLoadError(null);
       }
       syncNav();
     };
+    const onFailLoad = (event: Event) => {
+      const e = event as CustomEvent & {
+        errorCode?: number;
+        errorDescription?: string;
+        isMainFrame?: boolean;
+      };
+      // Ignore ERR_ABORTED (-3) caused by normal SPA/redirect navigations
+      if (e.errorCode === -3 || e.isMainFrame === false) return;
+      setIsLoading(false);
+      setLoadError(e.errorDescription || 'Não foi possível carregar esta página.');
+    };
 
+    view.addEventListener('dom-ready', onDomReady);
     view.addEventListener('did-start-loading', onStart);
     view.addEventListener('did-stop-loading', onStop);
     view.addEventListener('did-navigate', onNavigate);
     view.addEventListener('did-navigate-in-page', onNavigate);
+    view.addEventListener('did-fail-load', onFailLoad);
 
     return () => {
+      isDomReadyRef.current = false;
+      view.removeEventListener('dom-ready', onDomReady);
       view.removeEventListener('did-start-loading', onStart);
       view.removeEventListener('did-stop-loading', onStop);
       view.removeEventListener('did-navigate', onNavigate);
       view.removeEventListener('did-navigate-in-page', onNavigate);
+      view.removeEventListener('did-fail-load', onFailLoad);
     };
   }, []);
 
   const navigateTo = (raw: string) => {
     const normalized = UrlDetector.normalizeBrowserInput(raw);
-    setCurrentUrl(normalized);
-    setAddressInput(normalized);
-    try {
-      void webviewRef.current?.loadURL(normalized);
-    } catch {
-      if (webviewRef.current) webviewRef.current.src = normalized;
-    }
+    loadIntoWebview(normalized);
   };
 
   const isMediaDetected = UrlDetector.isLikelyDownloadablePage(currentUrl);
@@ -158,12 +210,29 @@ export const BrowserView: React.FC<BrowserViewProps> = ({ initialUrl, onInspectU
       )}
 
       {/* Embedded Chromium WebView + Floating Action Button */}
-      <div className="relative flex-1 bg-black">
+      <div className="relative flex-1 min-h-0 flex bg-black">
         <webview
           ref={webviewRef as React.RefObject<any>}
-          src={initialUrl}
-          className="w-full h-full"
+          src={initialMountSrcRef.current}
+          useragent={DESKTOP_CHROME_UA}
+          partition="persist:ysp-browser"
+          style={{ display: 'inline-flex', width: '100%', height: '100%', flex: 1 }}
         />
+
+        {loadError && (
+          <div className="absolute inset-x-6 top-6 z-20 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-surface1/95 border border-crimson/40 shadow-xl">
+            <div className="flex items-center gap-2.5 text-xs text-textPrimary">
+              <AlertTriangle className="w-4 h-4 text-amber shrink-0" />
+              <span>Falha ao carregar página ({loadError}).</span>
+            </div>
+            <button
+              onClick={() => navigateTo(currentUrl)}
+              className="px-3 py-1.5 rounded-lg bg-crimson hover:bg-crimson/90 text-white text-xs font-semibold shrink-0"
+            >
+              Recarregar
+            </button>
+          </div>
+        )}
 
         <div className="absolute bottom-5 right-5 z-20">
           {isMediaDetected ? (
@@ -178,10 +247,9 @@ export const BrowserView: React.FC<BrowserViewProps> = ({ initialUrl, onInspectU
             <button
               onClick={() => onInspectUrl(currentUrl)}
               className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface2/95 border border-borderYsp hover:border-crimson text-textPrimary text-xs font-medium shadow-lg transition-colors"
-              title="Analisar página atual"
             >
               <Download className="w-4 h-4 text-crimson" />
-              <span>Analisar página</span>
+              <span>Analisar página atual</span>
             </button>
           )}
         </div>

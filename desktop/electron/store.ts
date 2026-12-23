@@ -15,11 +15,13 @@ import type {
 
 export class YspStore {
   private readonly dbPath: string;
+  private readonly trashFile?: (filePath: string) => Promise<void>;
   private data: YspDbSnapshot;
   private listeners: Array<(snapshot: YspDbSnapshot) => void> = [];
 
-  constructor(userDataDir: string) {
+  constructor(userDataDir: string, trashFile?: (filePath: string) => Promise<void>) {
     this.dbPath = path.join(userDataDir, 'ysp-db.json');
+    this.trashFile = trashFile;
     this.data = this.load();
   }
 
@@ -197,13 +199,17 @@ export class YspStore {
     return this.data.mediaItems.find((m) => m.sourceUrl === sourceUrl && m.mediaType === mediaType);
   }
 
-  deleteMediaItem(id: string, deleteFile = true): void {
+  async deleteMediaItem(id: string, deleteFile = true): Promise<void> {
     const existing = this.data.mediaItems.find((m) => m.id === id);
     if (existing && deleteFile && existing.filePath && fs.existsSync(existing.filePath)) {
       try {
-        fs.unlinkSync(existing.filePath);
+        if (this.trashFile) {
+          await this.trashFile(existing.filePath);
+        } else {
+          fs.unlinkSync(existing.filePath);
+        }
       } catch {
-        // Ignore locked file
+        // Ignore locked file or unavailable Recycle Bin
       }
     }
     this.data.mediaItems = this.data.mediaItems.filter((m) => m.id !== id);

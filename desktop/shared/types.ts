@@ -200,6 +200,7 @@ export interface AppUpdateInfo {
   downloadUrl: string;
   fileName: string;
   fileSizeBytes: number;
+  sha256Digest?: string;
   isPortable: boolean;
   publishedAt: string;
   releasePageUrl: string;

@@ -1,20 +1,18 @@
 import { app, shell } from 'electron';
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { AppUpdateState } from '../shared/types';
 import {
   type GitHubReleaseRecord,
   formatSemver,
-  selectDesktopRelease
+  selectDesktopRelease,
+  verifySha256Hex
 } from '../shared/updaterUtils';
 
 const RELEASES_API_URL =
   'https://api.github.com/repos/jonasmikea/Projetos_DEV_JM/releases?per_page=25';
-const SUPABASE_DOWNLOAD_EVENTS_URL =
-  'https://djwjcqxacljopphowbfk.supabase.co/rest/v1/download_events';
-const SUPABASE_PUBLISHABLE_KEY =
-  'sb_publishable_mSvpSyjMSJF6qYm6iEWM1A_oNTC-exP';
 
 type UpdateListener = (state: AppUpdateState) => void;
 
@@ -148,7 +146,6 @@ export class AppUpdater {
     const partPath = `${targetPath}.part`;
 
     this.downloadAbort = new AbortController();
-    void this.recordDownloadEvent(info);
     this.setState({
       status: 'downloading',
       progress: 0,
@@ -176,6 +173,7 @@ export class AppUpdater {
       const totalBytes = contentLen > 0 ? contentLen : info.fileSizeBytes;
 
       writeStream = fs.createWriteStream(partPath);
+      const sha256 = crypto.createHash('sha256');
       const reader = response.body.getReader();
       let downloaded = 0;
       let lastEmit = 0;
@@ -184,8 +182,10 @@ export class AppUpdater {
         const { done, value } = await reader.read();
         if (done) break;
         if (value) {
+          const buf = Buffer.from(value);
+          sha256.update(buf);
           downloaded += value.byteLength;
-          if (!writeStream.write(Buffer.from(value))) {
+          if (!writeStream.write(buf)) {
             await new Promise<void>((resolve) => writeStream!.once('drain', resolve));
           }
           const now = Date.now();
@@ -206,6 +206,18 @@ export class AppUpdater {
         writeStream!.on('error', reject);
       });
       writeStream = null;
+
+      const actualHex = sha256.digest('hex');
+      if (info.sha256Digest && !verifySha256Hex(actualHex, info.sha256Digest)) {
+        try {
+          fs.unlinkSync(partPath);
+        } catch {
+          // ignore cleanup
+        }
+        throw new Error(
+          'Verificação de integridade SHA-256 falhou. O arquivo foi descartado por segurança.'
+        );
+      }
 
       if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);
       fs.renameSync(partPath, targetPath);
@@ -296,32 +308,6 @@ export class AppUpdater {
             ? `Não foi possível iniciar o instalador: ${err.message}`
             : 'Não foi possível iniciar o instalador.'
       };
-    }
-  }
-
-  private async recordDownloadEvent(info: NonNullable<AppUpdateState['info']>): Promise<void> {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5_000);
-      await fetch(SUPABASE_DOWNLOAD_EVENTS_URL, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_PUBLISHABLE_KEY,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify({
-          project_slug: 'ysp-desktop',
-          platform: info.isPortable ? 'Windows (Portátil)' : 'Windows (Instalador)',
-          app_version: info.latestVersion,
-          file_name: info.fileName,
-          source: 'auto-updater-pc'
-        }),
-        signal: controller.signal
-      });
-      clearTimeout(timer);
-    } catch {
-      // Telemetry must never interrupt an update download
     }
   }
 

@@ -265,11 +265,24 @@ export class MediaDownloadEngine {
     }
   }
 
+  static assertHttpUrl(rawUrl: string): string {
+    if (typeof rawUrl !== 'string') {
+      throw new Error('URL inválida: apenas protocolos HTTP e HTTPS são permitidos.');
+    }
+    const trimmed = rawUrl.trim();
+    if (!/^https?:\/\//i.test(trimmed) || /[\r\n\0]/.test(trimmed)) {
+      throw new Error('URL inválida: apenas protocolos HTTP e HTTPS são permitidos.');
+    }
+    return trimmed;
+  }
+
   async searchYouTube(query: string, settings: AppSettings, limit = 15): Promise<SearchResultItem[]> {
+    const cleanQuery = typeof query === 'string' ? query.replace(/[\r\n\0]/g, ' ').trim() : '';
+    if (!cleanQuery) return [];
     const { binary } = await this.resolveEngineBinary(settings);
     const res = await this.runCommand(
       binary,
-      ['--flat-playlist', '--dump-json', '--no-warnings', '--skip-download', `ytsearch${limit}:${query}`],
+      ['--flat-playlist', '--dump-json', '--no-warnings', '--skip-download', '--', `ytsearch${limit}:${cleanQuery}`],
       60_000
     );
     if (res.code !== 0 && !res.stdout.trim()) {
@@ -321,8 +334,9 @@ export class MediaDownloadEngine {
   }
 
   async extractMediaInfo(url: string, settings: AppSettings): Promise<ExtractedMediaInfo> {
-    if (SpotifyResolver.isSpotifyUrl(url)) {
-      const track = await SpotifyResolver.fetchTrackMetadata(url);
+    const safeUrl = MediaDownloadEngine.assertHttpUrl(url);
+    if (SpotifyResolver.isSpotifyUrl(safeUrl)) {
+      const track = await SpotifyResolver.fetchTrackMetadata(safeUrl);
       const matchedUrl = await this.resolveSpotifyTrackToYouTubeUrl(
         track.title,
         track.artist,
@@ -340,20 +354,21 @@ export class MediaDownloadEngine {
         extractor: 'Spotify → YouTube Music'
       };
     }
-    return this.extractMediaInfoInternal(url, settings);
+    return this.extractMediaInfoInternal(safeUrl, settings);
   }
 
   private async extractMediaInfoInternal(url: string, settings: AppSettings): Promise<ExtractedMediaInfo> {
+    const safeUrl = MediaDownloadEngine.assertHttpUrl(url);
     const { binary, engine } = await this.resolveEngineBinary(settings);
     const baseArgs = ['--no-playlist', '--dump-single-json', '--no-warnings', '--skip-download'];
-    let res = await this.runCommand(binary, [...baseArgs, url], 60_000);
+    let res = await this.runCommand(binary, [...baseArgs, '--', safeUrl], 60_000);
 
     if ((res.code !== 0 || !res.stdout.trim()) && engine === 'yt-dlp') {
       const firstErr = res.stderr || res.stdout;
-      if (MediaDownloadEngine.shouldRetryWithImpersonate(url, firstErr)) {
+      if (MediaDownloadEngine.shouldRetryWithImpersonate(safeUrl, firstErr)) {
         const retryRes = await this.runCommand(
           binary,
-          [...baseArgs, '--impersonate', 'chrome', url],
+          [...baseArgs, '--impersonate', 'chrome', '--', safeUrl],
           60_000
         );
         if (retryRes.code === 0 && retryRes.stdout.trim()) {
@@ -421,15 +436,16 @@ export class MediaDownloadEngine {
   }
 
   async extractPlaylistInfo(url: string, settings: AppSettings): Promise<ExtractedPlaylistInfo> {
-    if (SpotifyResolver.isSpotifyUrl(url)) {
-      const collection = await SpotifyResolver.fetchCollectionMetadata(url);
+    const safeUrl = MediaDownloadEngine.assertHttpUrl(url);
+    if (SpotifyResolver.isSpotifyUrl(safeUrl)) {
+      const collection = await SpotifyResolver.fetchCollectionMetadata(safeUrl);
       return SpotifyResolver.toExtractedPlaylistInfo(collection);
     }
     const { binary } = await this.resolveEngineBinary(settings);
-    const canonical = UrlDetector.toCanonicalPlaylistUrl(url);
+    const canonical = MediaDownloadEngine.assertHttpUrl(UrlDetector.toCanonicalPlaylistUrl(safeUrl));
     const res = await this.runCommand(
       binary,
-      ['--flat-playlist', '--dump-single-json', '--no-warnings', '--skip-download', '--ignore-errors', canonical],
+      ['--flat-playlist', '--dump-single-json', '--no-warnings', '--skip-download', '--ignore-errors', '--', canonical],
       90_000
     );
     if (res.code !== 0 && !res.stdout.trim()) {
@@ -495,7 +511,8 @@ export class MediaDownloadEngine {
       }
     }
 
-    args.push(params.sourceUrl);
+    const safeUrl = MediaDownloadEngine.assertHttpUrl(params.sourceUrl);
+    args.push('--', safeUrl);
     return args;
   }
 

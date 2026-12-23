@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YSP — You Save Play | Downloader e Player para Windows e Android</title>
   <meta name="description" content="Baixe vídeos até 4K, áudios MP3/M4A/OPUS com capa e playlists inteiras de +1.000 sites com reprodutor de mídia e Picture-in-Picture integrados. Disponível para Windows e Android." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://djwjcqxacljopphowbfk.supabase.co;" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1103,7 +1105,7 @@
           <path d="M43 34L73 51.5L43 69Z" fill="#FF3B5C" />
           <rect x="36" y="75" width="36" height="5" rx="2" fill="#F5F5F7" />
         </svg>
-        <span class="brand-title">YSP <span class="brand-sub">v1.2.1</span></span>
+        <span class="brand-title">YSP <span class="brand-sub">v1.2.2</span></span>
       </a>
 
       <nav class="site-nav" aria-label="Navegação principal">
@@ -1395,7 +1397,7 @@
             <div class="phone-notch"></div>
             <div class="phone-header">
               <span>YSP · Android</span>
-              <span class="tag-badge tag-crimson">v1.2.1</span>
+              <span class="tag-badge tag-crimson">v1.2.2</span>
             </div>
             <div class="mock-search" style="padding:8px 10px;margin-bottom:0;border-radius:10px;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF3B5C" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1445,7 +1447,7 @@
                 <span>Acesso às músicas já salvas no celular (<code>Download</code>, <code>Music</code>, etc.) com busca, filtros, modo aleatório e playlists, além de exportação para <code>Movies/YSP</code> e <code>Music/YSP</code> via MediaStore.</span>
               </li>
             </ul>
-            <a class="btn btn-primary" href="#downloads">Baixar APK Android (v1.2.1)</a>
+            <a class="btn btn-primary" href="#downloads">Baixar APK Android (v1.2.2)</a>
           </div>
         </div>
       </div>
@@ -1505,34 +1507,41 @@
           <article class="dl-card">
             <div class="dl-card-head">
               <h3>Windows (PC)</h3>
-              <span class="tag-badge tag-crimson">v1.2.1 · x64</span>
+              <span class="tag-badge tag-crimson">v1.2.2 · x64</span>
             </div>
             <div class="dl-specs">Windows 10 / 11 · Instalador (128,3 MB) ou Portátil (128,0 MB) · Plug &amp; Play</div>
-            <p>Construído com Electron + React + TypeScript. Já vem <strong>100% Plug &amp; Play</strong> com <code>yt-dlp</code> e <code>FFmpeg</code> embutidos, suporte a links do <strong>Spotify</strong> (músicas, álbuns e playlists), navegador Chromium integrado e atualização automática.</p>
+            <p>Construído com Electron + React + TypeScript. Já vem <strong>100% Plug &amp; Play</strong> com <code>yt-dlp</code> e <code>FFmpeg</code> embutidos, suporte a links do <strong>Spotify</strong>, navegador Chromium corrigido e atualização automática com verificação <strong>SHA-256</strong>.</p>
             <div class="dl-actions">
-              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.2.1/YSP-Setup-1.2.1.exe" data-dl-slug="ysp-desktop" data-dl-platform="Windows (Instalador)" data-dl-version="1.2.1" data-dl-file="YSP-Setup-1.2.1.exe">
+              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.2.2/YSP-Setup-1.2.2.exe" data-dl-slug="ysp-desktop" data-dl-platform="Windows (Instalador)" data-dl-version="1.2.2" data-dl-file="YSP-Setup-1.2.2.exe">
                 Baixar Instalador (.exe)
               </a>
-              <a class="btn btn-secondary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.2.1/YSP-Portable-1.2.1.exe" data-dl-slug="ysp-desktop" data-dl-platform="Windows (Portátil)" data-dl-version="1.2.1" data-dl-file="YSP-Portable-1.2.1.exe">
+              <a class="btn btn-secondary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-desktop-v1.2.2/YSP-Portable-1.2.2.exe" data-dl-slug="ysp-desktop" data-dl-platform="Windows (Portátil)" data-dl-version="1.2.2" data-dl-file="YSP-Portable-1.2.2.exe">
                 Versão Portátil (.exe)
               </a>
             </div>
             <div class="dl-note">Caso o Windows SmartScreen exiba aviso por ser um app independente, clique em <strong>Mais informações → Executar assim mesmo</strong>.</div>
+            <div class="dl-note" style="font-family:var(--font-mono);font-size:0.72rem;word-break:break-all;">
+              <strong>SHA-256 (Setup):</strong> 25b49ca28a7b8cf752d664f59b6ccc70974e8714f11fff46ecdf93cdc99cacc3<br />
+              <strong>SHA-256 (Portátil):</strong> 06958288766236ec401f7f4ea1320f64d815604ab7de05ca4b55f534bd375052
+            </div>
           </article>
 
           <article class="dl-card">
             <div class="dl-card-head">
               <h3>Android</h3>
-              <span class="tag-badge tag-emerald">v1.2.1 · APK</span>
+              <span class="tag-badge tag-emerald">v1.2.2 · APK</span>
             </div>
             <div class="dl-specs">Android 8.0+ (API 26+) · Universal APK (182,1 MB)</div>
-            <p>App nativo em Kotlin + Jetpack Compose + AndroidX Media3. Inclui yt-dlp, FFmpeg e Aria2c embarcados, suporte a links do <strong>Spotify</strong>, acesso às músicas já salvas no celular, Picture-in-Picture automático e atualização automática dentro do app.</p>
+            <p>App nativo em Kotlin + Jetpack Compose + AndroidX Media3. Inclui <code>yt-dlp</code>, <code>FFmpeg</code> e <code>Aria2c</code>, playlists contínuas em <strong>2º plano com tela apagada</strong>, links do <strong>Spotify</strong>, músicas locais do celular e atualização com verificação <strong>SHA-256</strong>.</p>
             <div class="dl-actions">
-              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-android-v1.2.1/YSP-Android-1.2.1.apk" data-dl-slug="ysp-android" data-dl-platform="Android (APK)" data-dl-version="1.2.1" data-dl-file="YSP-Android-1.2.1.apk">
+              <a class="btn btn-primary" href="https://github.com/jonasmikea/Projetos_DEV_JM/releases/download/ysp-android-v1.2.2/YSP-Android-1.2.2.apk" data-dl-slug="ysp-android" data-dl-platform="Android (APK)" data-dl-version="1.2.2" data-dl-file="YSP-Android-1.2.2.apk">
                 Baixar APK Android
               </a>
             </div>
             <div class="dl-note">Após baixar no celular, abra o arquivo e permita <strong>Instalar apps desconhecidos</strong> se o Android solicitar.</div>
+            <div class="dl-note" style="font-family:var(--font-mono);font-size:0.72rem;word-break:break-all;">
+              <strong>SHA-256 (APK):</strong> a5548dac7320a089558cbd664e84adcdd8d65b67baa2ef825eeb36b93095f8b5
+            </div>
           </article>
         </div>
         <div style="margin-top:22px;padding:18px 22px;border-radius:14px;background:var(--s1);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
